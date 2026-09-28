@@ -11,6 +11,7 @@ import { CustomThemeModal } from '@/components/theme/CustomThemeModal';
 import { ShortcutsModal } from '@/components/overlays/ShortcutsModal';
 import { ExportModal } from '@/components/overlays/ExportModal';
 import { ShareModal } from '@/components/overlays/ShareModal';
+import { TemplatesModal } from '@/components/overlays/TemplatesModal';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { graphToMermaid } from '@/lib/graphToMermaid';
 import { mermaidToGraph } from '@/lib/mermaidToGraph';
@@ -24,6 +25,7 @@ export function CanvasPage() {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isCodeOpen, setIsCodeOpen] = useState(true);
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
@@ -288,6 +290,7 @@ export function CanvasPage() {
         onOpenShareModal={() => setShareModalOpen(true)}
         onOpenExportModal={() => setExportModalOpen(true)}
         onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
+        onOpenTemplatesModal={() => setTemplatesModalOpen(true)}
         isCodeOpen={isCodeOpen}
         onToggleCode={() => setIsCodeOpen(!isCodeOpen)}
         isPreviewOpen={isPreviewOpen}
@@ -322,6 +325,7 @@ export function CanvasPage() {
               <CanvasShell
                 snapToGrid={snapToGrid}
                 onAddQuickNode={handleAddQuickNode}
+                onOpenTemplates={() => setTemplatesModalOpen(true)}
               />
             </ReactFlowProvider>
           </main>
@@ -365,6 +369,11 @@ export function CanvasPage() {
       </div>
 
       {/* Modals & Dialogs */}
+      <TemplatesModal
+        isOpen={templatesModalOpen}
+        onClose={() => setTemplatesModalOpen(false)}
+      />
+
       <CustomThemeModal
         isOpen={customThemeModalOpen}
         onClose={() => setCustomThemeModalOpen(false)}

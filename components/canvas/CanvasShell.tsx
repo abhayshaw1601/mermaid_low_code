@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   ReactFlow,
   Background,
@@ -12,17 +12,19 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
-import { Plus, ArrowsIn, Sparkle } from '@phosphor-icons/react';
+import { Plus, ArrowsIn, Sparkle, SquaresFour } from '@phosphor-icons/react';
 import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
 import { nodeTypes } from './nodes';
 import { edgeTypes } from './edges';
+import { ContextMenu, type ContextMenuState } from '@/components/overlays/ContextMenu';
 
 interface CanvasShellProps {
   snapToGrid: boolean;
   onAddQuickNode: () => void;
+  onOpenTemplates: () => void;
 }
 
-export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
+export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: CanvasShellProps) {
   const {
     nodes,
     edges,
@@ -33,6 +35,13 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
     setSelectedNodeId,
     setSelectedEdgeId,
   } = useGraphStore();
+
+  const [contextMenu, setContextMenu] = useState<ContextMenuState>({
+    isOpen: false,
+    x: 0,
+    y: 0,
+    type: 'pane',
+  });
 
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useRef<ReactFlowInstance<CustomNode, CustomEdge> | null>(null);
@@ -61,7 +70,34 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
   const onPaneClick = useCallback(() => {
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
+    setContextMenu((prev) => ({ ...prev, isOpen: false }));
   }, [setSelectedNodeId, setSelectedEdgeId]);
+
+  const onNodeContextMenu = useCallback(
+    (event: React.MouseEvent, node: CustomNode) => {
+      event.preventDefault();
+      setSelectedNodeId(node.id);
+      setSelectedEdgeId(null);
+      setContextMenu({
+        isOpen: true,
+        x: event.clientX,
+        y: event.clientY,
+        type: 'node',
+        nodeId: node.id,
+      });
+    },
+    [setSelectedNodeId, setSelectedEdgeId]
+  );
+
+  const onPaneContextMenu = useCallback((event: MouseEvent | React.MouseEvent) => {
+    event.preventDefault();
+    setContextMenu({
+      isOpen: true,
+      x: event.clientX,
+      y: event.clientY,
+      type: 'pane',
+    });
+  }, []);
 
   // Drag-and-drop from sidebar palette onto canvas
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -131,6 +167,8 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
         onNodeClick={onNodeClick}
         onEdgeClick={onEdgeClick}
         onPaneClick={onPaneClick}
+        onNodeContextMenu={onNodeContextMenu}
+        onPaneContextMenu={onPaneContextMenu}
         snapToGrid={snapToGrid}
         snapGrid={[16, 16]}
         defaultEdgeOptions={{
@@ -165,6 +203,15 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
         {/* Quick action floating pill on canvas */}
         <Panel position="top-right" className="m-4 flex items-center gap-2">
           <button
+            onClick={onOpenTemplates}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] shadow-lg hover:shadow-[var(--accent)]/10 transition-all cursor-pointer"
+            title="Browse Diagram Templates"
+          >
+            <SquaresFour size={14} className="text-[var(--accent)]" weight="bold" />
+            <span>Templates</span>
+          </button>
+
+          <button
             onClick={onAddQuickNode}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] shadow-lg hover:shadow-[var(--accent)]/10 transition-all cursor-pointer"
           >
@@ -193,19 +240,36 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
                 Canvas is Blank
               </h3>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Drag any shape from the left palette and drop it onto this canvas to begin diagramming.
+                Drag any shape from the left palette, drop it here, or load a pre-built architecture template.
               </p>
-              <button
-                onClick={onAddQuickNode}
-                className="w-full py-2 px-3 rounded-lg bg-[var(--accent)] text-[var(--bg)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <Plus size={14} weight="bold" />
-                <span>Create First Node</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={onOpenTemplates}
+                  className="flex-1 py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] font-semibold text-xs hover:border-[var(--accent)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <SquaresFour size={14} />
+                  <span>Templates</span>
+                </button>
+                <button
+                  onClick={onAddQuickNode}
+                  className="flex-1 py-2 px-3 rounded-lg bg-[var(--accent)] text-[var(--bg)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <Plus size={14} weight="bold" />
+                  <span>Add Node</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
       </ReactFlow>
+
+      {/* Right Click Context Menu */}
+      <ContextMenu
+        menu={contextMenu}
+        onClose={() => setContextMenu((prev) => ({ ...prev, isOpen: false }))}
+        onFitView={() => reactFlowInstance.current?.fitView({ duration: 400, padding: 0.25 })}
+        onOpenTemplates={onOpenTemplates}
+      />
     </div>
   );
 }

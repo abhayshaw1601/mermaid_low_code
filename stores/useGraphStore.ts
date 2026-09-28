@@ -87,6 +87,7 @@ export interface GraphState {
   removeNode: (id: string) => void;
   removeEdge: (id: string) => void;
   updateEdgeLabel: (id: string, label: string) => void;
+  updateEdgeStyle: (id: string, style: 'solid' | 'dashed' | 'dotted') => void;
   resetGraph: () => void;
 }
 
@@ -182,6 +183,25 @@ export const useGraphStore = create<GraphState>()(
                   style: e.data?.style || 'solid',
                   arrowType: e.data?.arrowType || 'arrow',
                   label: trimmed || undefined,
+                },
+              };
+            }
+            return e;
+          }),
+        });
+      },
+
+      updateEdgeStyle: (id, style) => {
+        set({
+          edges: get().edges.map((e) => {
+            if (e.id === id) {
+              return {
+                ...e,
+                animated: style === 'dashed',
+                data: {
+                  ...e.data,
+                  arrowType: e.data?.arrowType || 'arrow',
+                  style,
                 },
               };
             }

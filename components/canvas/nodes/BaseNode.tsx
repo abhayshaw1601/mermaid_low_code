@@ -42,6 +42,13 @@ export function BaseNode({
   }, [data.label]);
 
   useEffect(() => {
+    if (data.isEditing) {
+      setIsEditing(true);
+      updateNodeData(id, { isEditing: false });
+    }
+  }, [data.isEditing, id, updateNodeData]);
+
+  useEffect(() => {
     if (isEditing) {
       inputRef.current?.focus();
       inputRef.current?.select();

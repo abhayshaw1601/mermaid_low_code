@@ -15,6 +15,7 @@ import {
   ShareNetwork,
   DownloadSimple,
   Question,
+  SquaresFour,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
@@ -28,6 +29,7 @@ interface TopbarProps {
   onOpenShareModal: () => void;
   onOpenExportModal: () => void;
   onOpenShortcutsModal: () => void;
+  onOpenTemplatesModal?: () => void;
   isCodeOpen: boolean;
   onToggleCode: () => void;
   isPreviewOpen: boolean;
@@ -41,6 +43,7 @@ export function Topbar({
   onOpenShareModal,
   onOpenExportModal,
   onOpenShortcutsModal,
+  onOpenTemplatesModal,
   isCodeOpen,
   onToggleCode,
   isPreviewOpen,
@@ -203,13 +206,25 @@ export function Topbar({
         </button>
       </div>
 
-      {/* Right Controls: Share, Export, Code/Preview Toggles, Theme Switcher, Help */}
+      {/* Right Controls: Templates, Share, Export, Code/Preview Toggles, Theme Switcher, Help */}
       <div className="flex items-center gap-2">
+        {/* Templates Gallery Button */}
+        {onOpenTemplatesModal && (
+          <button
+            onClick={onOpenTemplatesModal}
+            title="Browse 10 Architecture & Flowchart Templates"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
+          >
+            <SquaresFour size={14} className="text-[var(--accent)]" weight="bold" />
+            <span className="hidden sm:inline">Templates</span>
+          </button>
+        )}
+
         {/* Export Button */}
         <button
           onClick={onOpenExportModal}
           title="Export SVG, PNG, Source"
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
         >
           <DownloadSimple size={14} />
           <span className="hidden lg:inline">Export</span>
@@ -219,7 +234,7 @@ export function Topbar({
         <button
           onClick={onOpenShareModal}
           title="Share Interactive Link"
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
         >
           <ShareNetwork size={14} />
           <span className="hidden lg:inline">Share</span>

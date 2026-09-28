@@ -7,7 +7,7 @@ import {
   getBezierPath,
   type EdgeProps,
 } from '@xyflow/react';
-import { Trash, PencilSimple, Plus, Check } from '@phosphor-icons/react';
+import { Trash, PencilSimple, Plus, Check, LineSegments } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import type { CustomEdge as CustomEdgeType } from '@/types/graph';
 
@@ -40,6 +40,7 @@ export function CustomEdge({
     setSelectedNodeId,
     removeEdge,
     updateEdgeLabel,
+    updateEdgeStyle,
   } = useGraphStore();
 
   const isSelected = selected || selectedEdgeId === id;
@@ -89,6 +90,12 @@ export function CustomEdge({
   };
 
   const isDashed = data?.style === 'dashed';
+
+  const handleToggleStyle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nextStyle = data?.style === 'dashed' ? 'solid' : 'dashed';
+    updateEdgeStyle(id, nextStyle);
+  };
 
   return (
     <>
@@ -152,7 +159,7 @@ export function CustomEdge({
               </button>
             </div>
           ) : edgeLabel ? (
-            /* Existing label badge with edit & delete controls */
+            /* Existing label badge with edit, style & delete controls */
             <div
               onClick={handleEdgeClick}
               onDoubleClick={() => setIsEditing(true)}
@@ -168,6 +175,13 @@ export function CustomEdge({
               {/* Action buttons on hover or selection */}
               {(isHovered || isSelected) && (
                 <div className="flex items-center gap-1 pl-1 border-l border-[var(--border)]">
+                  <button
+                    onClick={handleToggleStyle}
+                    title={isDashed ? 'Switch to Solid Line' : 'Switch to Dashed Line'}
+                    className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                  >
+                    <LineSegments size={11} />
+                  </button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -205,6 +219,13 @@ export function CustomEdge({
                 >
                   <Plus size={11} weight="bold" />
                   <span>Text</span>
+                </button>
+                <button
+                  onClick={handleToggleStyle}
+                  title={isDashed ? 'Switch to Solid Line' : 'Switch to Dashed Line'}
+                  className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                >
+                  <LineSegments size={11} />
                 </button>
                 <button
                   onClick={handleDelete}
