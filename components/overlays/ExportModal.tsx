@@ -1,0 +1,245 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  X,
+  DownloadSimple,
+  FileCode,
+  Image,
+  VectorTwo,
+  Check,
+} from '@phosphor-icons/react';
+import { useGraphStore } from '@/stores/useGraphStore';
+import { graphToMermaid } from '@/lib/graphToMermaid';
+import { useThemeStore } from '@/stores/useThemeStore';
+import { THEMES } from '@/lib/themes';
+
+interface ExportModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function ExportModal({ isOpen, onClose }: ExportModalProps) {
+  const { nodes, edges, diagramType } = useGraphStore();
+  const { theme, customTokens } = useThemeStore();
+  const [exporting, setExporting] = useState<string | null>(null);
+
+  if (!isOpen) return null;
+
+  const getSvgString = async (): Promise<string> => {
+    const mermaid = (await import('mermaid')).default;
+    const code = graphToMermaid(nodes, edges, diagramType);
+    const activeTokens =
+      theme === 'custom'
+        ? customTokens
+        : THEMES[theme as keyof typeof THEMES] || THEMES['dark-tech'];
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: 'base',
+      themeVariables: {
+        primaryColor: activeTokens.surface,
+        primaryTextColor: activeTokens.text,
+        primaryBorderColor: activeTokens.border,
+        lineColor: activeTokens.edge,
+        secondaryColor: activeTokens.surfaceSubtle,
+        tertiaryColor: activeTokens.bg,
+        edgeLabelBackground: activeTokens.surface,
+        fontFamily: 'var(--font-sans)',
+      },
+    });
+
+    const uniqueId = `export_svg_${Date.now()}`;
+    const { svg } = await mermaid.render(uniqueId, code);
+    return svg;
+  };
+
+  const handleDownloadSvg = async () => {
+    setExporting('svg');
+    try {
+      const svg = await getSvgString();
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `mermaid-${diagramType}-${Date.now()}.svg`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to export SVG:', err);
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    setExporting('png');
+    try {
+      const svg = await getSvgString();
+      const parser = new DOMParser();
+      const svgDoc = parser.parseFromString(svg, 'image/svg+xml');
+      const svgElement = svgDoc.documentElement;
+
+      const width = parseFloat(svgElement.getAttribute('width') || '800') || 800;
+      const height = parseFloat(svgElement.getAttribute('height') || '600') || 600;
+
+      // 2x retina scale
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const img = new window.Image();
+      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = () => {
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const pngUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = pngUrl;
+          link.download = `mermaid-${diagramType}-${Date.now()}.png`;
+          link.click();
+          URL.revokeObjectURL(pngUrl);
+          setExporting(null);
+        }, 'image/png');
+      };
+      img.src = url;
+    } catch (err) {
+      console.error('Failed to export PNG:', err);
+      setExporting(null);
+    }
+  };
+
+  const handleDownloadSource = () => {
+    const code = graphToMermaid(nodes, edges, diagramType);
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `diagram-${diagramType}-${Date.now()}.mmd`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+      <div className="relative w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="p-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface-subtle)]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)]">
+              <DownloadSimple size={18} weight="bold" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text)]">
+                Export Diagram
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Save diagram for presentations, docs, or web
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Export Options */}
+        <div className="p-4 space-y-3">
+          {/* SVG Button */}
+          <button
+            onClick={handleDownloadSvg}
+            disabled={exporting === 'svg'}
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-left transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-colors">
+                <VectorTwo size={18} weight="bold" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-[var(--text)]">
+                  Vector SVG (.svg)
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  Scalable vector graphics, perfect for web, print & Figma
+                </div>
+              </div>
+            </div>
+            <span className="text-xs font-mono text-[var(--accent)]">
+              {exporting === 'svg' ? 'Exporting...' : 'Save'}
+            </span>
+          </button>
+
+          {/* PNG Button */}
+          <button
+            onClick={handleDownloadPng}
+            disabled={exporting === 'png'}
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-left transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-colors">
+                <Image size={18} weight="bold" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-[var(--text)]">
+                  High-Res PNG (.png)
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  2x resolution crisp raster image for slides & Slack
+                </div>
+              </div>
+            </div>
+            <span className="text-xs font-mono text-[var(--accent)]">
+              {exporting === 'png' ? 'Rendering...' : 'Save'}
+            </span>
+          </button>
+
+          {/* MMD Source Button */}
+          <button
+            onClick={handleDownloadSource}
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-left transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-colors">
+                <FileCode size={18} weight="bold" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-[var(--text)]">
+                  Mermaid Source (.mmd)
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  Raw plain-text syntax file for Git version control
+                </div>
+              </div>
+            </div>
+            <span className="text-xs font-mono text-[var(--accent)]">Save</span>
+          </button>
+        </div>
+
+        {/* Footer */}
+        <div className="p-3 border-t border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-end">
+          <button
+            onClick={onClose}
+            className="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--surface)] text-xs text-[var(--text)] transition-colors"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

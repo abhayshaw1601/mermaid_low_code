@@ -8,14 +8,22 @@ import { CanvasShell } from '@/components/canvas/CanvasShell';
 import { CodePanel } from '@/components/panels/CodePanel';
 import { PreviewPanel } from '@/components/panels/PreviewPanel';
 import { CustomThemeModal } from '@/components/theme/CustomThemeModal';
+import { ShortcutsModal } from '@/components/overlays/ShortcutsModal';
+import { ExportModal } from '@/components/overlays/ExportModal';
+import { ShareModal } from '@/components/overlays/ShareModal';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { graphToMermaid } from '@/lib/graphToMermaid';
 import { mermaidToGraph } from '@/lib/mermaidToGraph';
+import { applyDagreLayout } from '@/lib/dagre';
+import { decodeGraphState } from '@/lib/share';
 import type { NodeShape, CustomNode } from '@/types/graph';
 
 export function CanvasPage() {
   const [snapToGrid, setSnapToGrid] = useState(false);
   const [customThemeModalOpen, setCustomThemeModalOpen] = useState(false);
+  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isCodeOpen, setIsCodeOpen] = useState(true);
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -29,7 +37,24 @@ export function CanvasPage() {
     addNode,
     setNodes,
     setEdges,
+    setDiagramType,
   } = useGraphStore();
+
+  // Restore state from URL query parameter ?state=... on initial client load
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const stateParam = urlParams.get('state');
+      if (stateParam) {
+        const decoded = decodeGraphState(stateParam);
+        if (decoded && decoded.nodes.length > 0) {
+          setNodes(decoded.nodes);
+          setEdges(decoded.edges);
+          setDiagramType(decoded.diagramType);
+        }
+      }
+    }
+  }, [setNodes, setEdges, setDiagramType]);
 
   // Mermaid code state
   const [mermaidCode, setMermaidCode] = useState(() =>
@@ -39,14 +64,14 @@ export function CanvasPage() {
   // Sync direction lock to avoid infinite loops between canvas & code
   const syncSource = useRef<'canvas' | 'code'>('canvas');
 
-  // Canvas -> Code: whenever graph store changes, sync to code if canvas initiated the change
+  // Canvas -> Code sync
   useEffect(() => {
     if (syncSource.current === 'code') return;
     const generated = graphToMermaid(nodes, edges, diagramType);
     setMermaidCode(generated);
   }, [nodes, edges, diagramType]);
 
-  // Code -> Canvas: user typed in the code editor
+  // Code -> Canvas sync
   const handleCodeChange = useCallback(
     (newCode: string) => {
       setMermaidCode(newCode);
@@ -65,7 +90,6 @@ export function CanvasPage() {
         setParseError((err as Error).message || 'Syntax error in Mermaid text.');
       }
 
-      // Reset sync source flag after render tick
       requestAnimationFrame(() => {
         syncSource.current = 'canvas';
       });
@@ -99,19 +123,62 @@ export function CanvasPage() {
     handleAddShape('rect', 'Process Step');
   }, [handleAddShape]);
 
-  // Global keyboard shortcuts (Delete selected node)
+  // Global keyboard shortcuts
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      const isInputActive =
+        document.activeElement?.tagName === 'INPUT' ||
+        document.activeElement?.tagName === 'TEXTAREA';
+
+      if (e.key === '?' && !isInputActive) {
+        e.preventDefault();
+        setShortcutsModalOpen((prev) => !prev);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        setShortcutsModalOpen(false);
+        setCustomThemeModalOpen(false);
+        setExportModalOpen(false);
+        setShareModalOpen(false);
+        return;
+      }
+
+      if (isInputActive) return;
+
+      const mod = e.ctrlKey || e.metaKey;
+
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedNodeId) {
-        const tag = (document.activeElement?.tagName || '').toLowerCase();
-        if (tag !== 'input' && tag !== 'textarea') {
-          removeNode(selectedNodeId);
+        removeNode(selectedNodeId);
+      } else if (mod && e.key.toLowerCase() === 'd' && selectedNodeId) {
+        e.preventDefault();
+        const targetNode = nodes.find((n) => n.id === selectedNodeId);
+        if (targetNode) {
+          const newId = `node_${Date.now().toString(36)}`;
+          addNode({
+            ...targetNode,
+            id: newId,
+            position: {
+              x: targetNode.position.x + 30,
+              y: targetNode.position.y + 30,
+            },
+            data: {
+              ...targetNode.data,
+              label: `${targetNode.data.label} (Copy)`,
+            },
+          });
         }
+      } else if (e.key.toLowerCase() === 'g' && !mod) {
+        setSnapToGrid((prev) => !prev);
+      } else if (e.key.toLowerCase() === 'l' && !mod) {
+        const arranged = applyDagreLayout(nodes, edges, 'TB');
+        setNodes(arranged);
       }
     }
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNodeId, removeNode]);
+  }, [selectedNodeId, removeNode, nodes, edges, addNode, setNodes]);
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[var(--bg)] text-[var(--text)]">
@@ -119,6 +186,9 @@ export function CanvasPage() {
         snapToGrid={snapToGrid}
         onToggleSnapToGrid={() => setSnapToGrid(!snapToGrid)}
         onOpenCustomModal={() => setCustomThemeModalOpen(true)}
+        onOpenShareModal={() => setShareModalOpen(true)}
+        onOpenExportModal={() => setExportModalOpen(true)}
+        onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
         isCodeOpen={isCodeOpen}
         onToggleCode={() => setIsCodeOpen(!isCodeOpen)}
         isPreviewOpen={isPreviewOpen}
@@ -159,10 +229,25 @@ export function CanvasPage() {
         />
       </div>
 
-      {/* Theme Builder Modal */}
+      {/* Modals & Dialogs */}
       <CustomThemeModal
         isOpen={customThemeModalOpen}
         onClose={() => setCustomThemeModalOpen(false)}
+      />
+
+      <ShortcutsModal
+        isOpen={shortcutsModalOpen}
+        onClose={() => setShortcutsModalOpen(false)}
+      />
+
+      <ExportModal
+        isOpen={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+      />
+
+      <ShareModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
       />
     </div>
   );

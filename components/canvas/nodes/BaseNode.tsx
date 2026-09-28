@@ -3,14 +3,25 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { useGraphStore } from '@/stores/useGraphStore';
-import { PencilSimple, Trash } from '@phosphor-icons/react';
-import type { NodeData } from '@/types/graph';
+import { PencilSimple, Trash, Copy, Palette } from '@phosphor-icons/react';
+import type { NodeData, CustomNode } from '@/types/graph';
 
 interface BaseNodeProps extends NodeProps {
   data: NodeData;
   className?: string;
   children?: React.ReactNode;
 }
+
+const COLOR_SWATCHES = [
+  { name: 'Default', value: '' },
+  { name: 'Cyan Dark', value: '#083344' },
+  { name: 'Emerald Dark', value: '#064e3b' },
+  { name: 'Amber Dark', value: '#451a03' },
+  { name: 'Rose Dark', value: '#4c0519' },
+  { name: 'Purple Dark', value: '#3b0764' },
+  { name: 'Blue Dark', value: '#172554' },
+  { name: 'Slate Dark', value: '#1e293b' },
+];
 
 export function BaseNode({
   id,
@@ -19,10 +30,12 @@ export function BaseNode({
   className = '',
   children,
 }: BaseNodeProps) {
-  const { updateNodeData, removeNode } = useGraphStore();
+  const { updateNodeData, removeNode, addNode, nodes } = useGraphStore();
   const [isEditing, setIsEditing] = useState(false);
+  const [colorMenuOpen, setColorMenuOpen] = useState(false);
   const [labelValue, setLabelValue] = useState(data.label || '');
   const inputRef = useRef<HTMLInputElement>(null);
+  const colorMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLabelValue(data.label || '');
@@ -34,6 +47,18 @@ export function BaseNode({
       inputRef.current?.select();
     }
   }, [isEditing]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (colorMenuRef.current && !colorMenuRef.current.contains(e.target as Node)) {
+        setColorMenuOpen(false);
+      }
+    }
+    if (colorMenuOpen) {
+      window.addEventListener('mousedown', handleClickOutside);
+      return () => window.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [colorMenuOpen]);
 
   const handleSave = () => {
     setIsEditing(false);
@@ -52,6 +77,26 @@ export function BaseNode({
       setLabelValue(data.label || '');
     }
     e.stopPropagation();
+  };
+
+  const handleDuplicate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentNode = nodes.find((n) => n.id === id);
+    if (!currentNode) return;
+    const newId = `node_${Date.now().toString(36)}`;
+    const duplicated: CustomNode = {
+      ...currentNode,
+      id: newId,
+      position: {
+        x: currentNode.position.x + 30,
+        y: currentNode.position.y + 30,
+      },
+      data: {
+        ...currentNode.data,
+        label: `${currentNode.data.label} (Copy)`,
+      },
+    };
+    addNode(duplicated);
   };
 
   return (
@@ -94,7 +139,7 @@ export function BaseNode({
       {/* Floating Toolbar on Hover / Selection */}
       <div
         className={`absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[var(--surface)] border border-[var(--border)] rounded-md px-1.5 py-0.5 shadow-lg z-50 transition-opacity ${
-          selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
+          selected || colorMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
         }`}
       >
         <button
@@ -107,7 +152,54 @@ export function BaseNode({
         >
           <PencilSimple size={12} />
         </button>
+
+        <div className="relative" ref={colorMenuRef}>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setColorMenuOpen(!colorMenuOpen);
+            }}
+            title="Node Tint Color"
+            className="p-1 hover:text-[var(--accent)] text-[var(--text-muted)] rounded transition-colors flex items-center"
+          >
+            <Palette size={12} />
+          </button>
+
+          {colorMenuOpen && (
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex items-center gap-1 z-50">
+              {COLOR_SWATCHES.map((swatch) => (
+                <button
+                  key={swatch.name}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    updateNodeData(id, { color: swatch.value || undefined });
+                    setColorMenuOpen(false);
+                  }}
+                  title={swatch.name}
+                  className={`w-4 h-4 rounded-full border transition-transform hover:scale-125 ${
+                    (data.color || '') === swatch.value
+                      ? 'border-[var(--accent)] scale-110'
+                      : 'border-white/20'
+                  }`}
+                  style={{
+                    backgroundColor: swatch.value || 'var(--surface-subtle)',
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={handleDuplicate}
+          title="Duplicate Node"
+          className="p-1 hover:text-[var(--accent)] text-[var(--text-muted)] rounded transition-colors"
+        >
+          <Copy size={12} />
+        </button>
+
         <div className="w-px h-3 bg-[var(--border)]" />
+
         <button
           onClick={(e) => {
             e.stopPropagation();

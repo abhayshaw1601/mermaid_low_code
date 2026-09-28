@@ -11,15 +11,23 @@ import {
   CaretDown,
   Code,
   Eye,
+  MagicWand,
+  ShareNetwork,
+  DownloadSimple,
+  Question,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
+import { applyDagreLayout } from '@/lib/dagre';
 import type { DiagramType } from '@/types/graph';
 
 interface TopbarProps {
   snapToGrid: boolean;
   onToggleSnapToGrid: () => void;
   onOpenCustomModal: () => void;
+  onOpenShareModal: () => void;
+  onOpenExportModal: () => void;
+  onOpenShortcutsModal: () => void;
   isCodeOpen: boolean;
   onToggleCode: () => void;
   isPreviewOpen: boolean;
@@ -30,12 +38,15 @@ export function Topbar({
   snapToGrid,
   onToggleSnapToGrid,
   onOpenCustomModal,
+  onOpenShareModal,
+  onOpenExportModal,
+  onOpenShortcutsModal,
   isCodeOpen,
   onToggleCode,
   isPreviewOpen,
   onTogglePreview,
 }: TopbarProps) {
-  const { diagramType, setDiagramType, resetGraph } = useGraphStore();
+  const { diagramType, setDiagramType, resetGraph, nodes, edges, setNodes } = useGraphStore();
   const [diagramDropdownOpen, setDiagramDropdownOpen] = useState(false);
   const diagramMenuRef = useRef<HTMLDivElement>(null);
 
@@ -54,11 +65,16 @@ export function Topbar({
     return () => window.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const handleAutoLayout = () => {
+    const arranged = applyDagreLayout(nodes, edges, 'TB');
+    setNodes(arranged);
+  };
+
   const diagramLabels: Record<DiagramType, string> = {
-    flowchart: 'Flowchart (TD/LR)',
-    sequence: 'Sequence Diagram',
-    er: 'Entity Relationship',
-    classDiagram: 'Class Diagram',
+    flowchart: 'Flowchart',
+    sequence: 'Sequence',
+    er: 'ER Diagram',
+    classDiagram: 'Class',
   };
 
   return (
@@ -98,7 +114,7 @@ export function Topbar({
           </button>
 
           {diagramDropdownOpen && (
-            <div className="absolute top-full left-0 mt-1.5 w-48 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xl z-50 flex flex-col gap-0.5">
+            <div className="absolute top-full left-0 mt-1.5 w-44 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xl z-50 flex flex-col gap-0.5">
               {(['flowchart', 'sequence', 'er', 'classDiagram'] as DiagramType[]).map((type) => (
                 <button
                   key={type}
@@ -121,7 +137,7 @@ export function Topbar({
         </div>
       </div>
 
-      {/* Middle: Canvas Actions */}
+      {/* Middle: Canvas Actions & Auto-Layout */}
       <div className="flex items-center gap-1 bg-[var(--surface-subtle)] p-1 rounded-lg border border-[var(--border)]">
         <button
           onClick={() => temporalStore?.getState().undo()}
@@ -151,6 +167,16 @@ export function Topbar({
 
         <div className="h-4 w-px bg-[var(--border)] mx-0.5" />
 
+        {/* Auto-Layout button */}
+        <button
+          onClick={handleAutoLayout}
+          title="Auto-Layout Graph (Dagre TB)"
+          className="px-2 py-1 rounded text-xs flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
+        >
+          <MagicWand size={15} />
+          <span className="hidden sm:inline">Layout</span>
+        </button>
+
         <button
           onClick={onToggleSnapToGrid}
           title="Toggle Grid Snap"
@@ -177,8 +203,30 @@ export function Topbar({
         </button>
       </div>
 
-      {/* Right Controls: Code & Preview Toggles + Theme Switcher */}
+      {/* Right Controls: Share, Export, Code/Preview Toggles, Theme Switcher, Help */}
       <div className="flex items-center gap-2">
+        {/* Export Button */}
+        <button
+          onClick={onOpenExportModal}
+          title="Export SVG, PNG, Source"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors"
+        >
+          <DownloadSimple size={14} />
+          <span className="hidden lg:inline">Export</span>
+        </button>
+
+        {/* Share Button */}
+        <button
+          onClick={onOpenShareModal}
+          title="Share Interactive Link"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors"
+        >
+          <ShareNetwork size={14} />
+          <span className="hidden lg:inline">Share</span>
+        </button>
+
+        <div className="h-5 w-px bg-[var(--border)] mx-0.5" />
+
         {/* Toggle Live Preview Drawer Button */}
         <button
           onClick={onTogglePreview}
@@ -210,6 +258,15 @@ export function Topbar({
         <div className="h-5 w-px bg-[var(--border)] mx-0.5" />
 
         <ThemeSwitcher onOpenCustomModal={onOpenCustomModal} />
+
+        {/* Keyboard Shortcuts Help */}
+        <button
+          onClick={onOpenShortcutsModal}
+          title="Keyboard Shortcuts (?)"
+          className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--text-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+        >
+          <Question size={15} />
+        </button>
       </div>
     </header>
   );
