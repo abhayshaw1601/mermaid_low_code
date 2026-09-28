@@ -1,8 +1,32 @@
 import type { CustomNode, CustomEdge, DiagramType, NodeShape } from '@/types/graph';
 
+const MERMAID_RESERVED = new Set([
+  'end',
+  'subgraph',
+  'classdef',
+  'class',
+  'click',
+  'style',
+  'linkstyle',
+  'graph',
+  'flowchart',
+  'sequencediagram',
+  'erdiagram',
+  'classdiagram',
+  'direction',
+  'tb',
+  'bt',
+  'rl',
+  'lr',
+  'td',
+]);
+
 function sanitizeId(id: string): string {
-  // Replace non-alphanumeric chars with underscores to produce valid Mermaid node IDs
-  return id.replace(/[^a-zA-Z0-9_]/g, '_');
+  const cleaned = id.replace(/[^a-zA-Z0-9_]/g, '_');
+  if (MERMAID_RESERVED.has(cleaned.toLowerCase()) || /^[0-9]/.test(cleaned)) {
+    return `n_${cleaned}`;
+  }
+  return cleaned;
 }
 
 function escapeLabel(label: string): string {

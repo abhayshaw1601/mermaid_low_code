@@ -24,6 +24,7 @@ export function CanvasPage() {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isCodeOpen, setIsCodeOpen] = useState(true);
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -197,7 +198,11 @@ export function CanvasPage() {
 
       <div className="flex flex-1 w-full h-[calc(100vh-3.5rem)] overflow-hidden">
         {/* Left: Shape Palette */}
-        <Sidebar onAddShape={handleAddShape} />
+        <Sidebar
+          onAddShape={handleAddShape}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        />
 
         {/* Center: Canvas + Bottom Preview Drawer */}
         <div className="flex-1 flex flex-col h-full relative overflow-hidden">

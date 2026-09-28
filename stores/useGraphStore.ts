@@ -32,7 +32,7 @@ const INITIAL_NODES: CustomNode[] = [
     data: { label: 'Is Valid Input?', shape: 'diamond', diagramType: 'flowchart' },
   },
   {
-    id: 'end',
+    id: 'finish',
     type: 'round',
     position: { x: 260, y: 490 },
     data: { label: 'Render Canvas Output', shape: 'round', diagramType: 'flowchart' },
@@ -56,7 +56,7 @@ const INITIAL_EDGES: CustomEdge[] = [
   {
     id: 'e-decision-end',
     source: 'decision',
-    target: 'end',
+    target: 'finish',
     label: 'yes',
     data: { style: 'solid', arrowType: 'arrow', label: 'yes' },
   },

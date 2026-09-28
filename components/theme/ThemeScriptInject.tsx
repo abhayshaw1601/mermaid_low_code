@@ -1,3 +1,5 @@
+import Script from 'next/script';
+
 export function ThemeScriptInject() {
   const scriptContent = `
     (function() {
@@ -17,5 +19,9 @@ export function ThemeScriptInject() {
     })();
   `;
 
-  return <script dangerouslySetInnerHTML={{ __html: scriptContent }} />;
+  return (
+    <Script id="theme-initializer" strategy="beforeInteractive">
+      {scriptContent}
+    </Script>
+  );
 }

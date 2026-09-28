@@ -14,16 +14,24 @@ import {
   Note,
   Database,
   Code,
+  CaretLeft,
+  CaretRight,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { NODE_TYPES, type NodeTypeDef } from '@/lib/nodeTypes';
-import type { NodeShape, DiagramType } from '@/types/graph';
+import type { NodeShape } from '@/types/graph';
 
 interface SidebarProps {
   onAddShape: (shape: NodeShape, label: string) => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
-export function Sidebar({ onAddShape }: SidebarProps) {
+export function Sidebar({
+  onAddShape,
+  isCollapsed = false,
+  onToggleCollapse,
+}: SidebarProps) {
   const {
     nodes,
     edges,
@@ -71,12 +79,41 @@ export function Sidebar({ onAddShape }: SidebarProps) {
     event.dataTransfer.effectAllowed = 'move';
   };
 
-  // Filter shapes: prioritize active diagram type first, but show others in expandable/secondary group
   const activeShapes = NODE_TYPES.filter((item) => item.diagramType === diagramType);
   const otherShapes = NODE_TYPES.filter((item) => item.diagramType !== diagramType);
 
+  // If collapsed to icon rail (on tablet or manual collapse)
+  if (isCollapsed) {
+    return (
+      <aside className="w-14 border-r border-[var(--border)] bg-[var(--surface)] flex flex-col items-center py-3 shrink-0 select-none overflow-y-auto z-10 transition-all">
+        <button
+          onClick={onToggleCollapse}
+          title="Expand Palette Sidebar"
+          className="w-9 h-9 rounded-lg border border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--accent)] flex items-center justify-center mb-4 transition-colors cursor-pointer"
+        >
+          <CaretRight size={16} weight="bold" />
+        </button>
+
+        <div className="flex flex-col gap-2 w-full px-2">
+          {activeShapes.map((item) => (
+            <div
+              key={item.shape}
+              draggable
+              onDragStart={(e) => onDragStart(e, item)}
+              onClick={() => onAddShape(item.shape, item.defaultLabel)}
+              title={`${item.label} (Drag or click to add)`}
+              className="w-10 h-10 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] cursor-grab active:cursor-grabbing transition-all group"
+            >
+              {getShapeIcon(item.shape)}
+            </div>
+          ))}
+        </div>
+      </aside>
+    );
+  }
+
   return (
-    <aside className="w-64 border-r border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-10">
+    <aside className="w-64 border-r border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-10 transition-all">
       {/* Header */}
       <div className="p-3.5 border-b border-[var(--border)] flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -85,9 +122,21 @@ export function Sidebar({ onAddShape }: SidebarProps) {
             Node Palette
           </span>
         </div>
-        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--accent)] border border-[var(--border)]">
-          {nodes.length} nodes
-        </span>
+
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--accent)] border border-[var(--border)]">
+            {nodes.length} nodes
+          </span>
+          {onToggleCollapse && (
+            <button
+              onClick={onToggleCollapse}
+              title="Collapse to icons"
+              className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors"
+            >
+              <CaretLeft size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
@@ -125,7 +174,7 @@ export function Sidebar({ onAddShape }: SidebarProps) {
                 <button
                   type="button"
                   onClick={() => onAddShape(item.shape, item.defaultLabel)}
-                  title="Click to add to canvas center"
+                  title="Click to add to canvas"
                   className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--surface-subtle)] transition-colors"
                 >
                   <Plus size={14} weight="bold" />
@@ -226,18 +275,18 @@ export function Sidebar({ onAddShape }: SidebarProps) {
           )}
         </div>
 
-        {/* Phase 2 Tips Banner */}
+        {/* Tips Banner */}
         <div className="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] space-y-1 text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-1.5 text-[var(--text)] font-medium text-[11px]">
             <Info size={14} className="text-[var(--accent)]" />
-            <span>Drag & Edit Tips</span>
+            <span>Workflow Tips</span>
           </div>
           <p className="text-[11px] leading-relaxed">
-            - <strong>Drag</strong> any shape directly onto the canvas.
+            - Drag any shape directly onto the canvas.
             <br />
-            - <strong>Double-click</strong> a node on canvas to edit its label inline.
+            - Double-click a node to edit label.
             <br />
-            - Drag between circular handles to link nodes with edges.
+            - Press <kbd className="px-1 py-0.2 rounded border bg-[var(--surface)] font-mono">?</kbd> for keyboard shortcuts.
           </p>
         </div>
       </div>
