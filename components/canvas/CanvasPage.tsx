@@ -19,7 +19,7 @@ export function CanvasPage() {
       const offset = (nodes.length % 6) * 35;
       const newNode: CustomNode = {
         id,
-        type: 'default',
+        type: shape,
         position: {
           x: 240 + offset,
           y: 140 + offset,

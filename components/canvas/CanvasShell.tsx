@@ -13,7 +13,8 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { Plus, ArrowsIn, Sparkle } from '@phosphor-icons/react';
-import type { CustomNode, CustomEdge } from '@/types/graph';
+import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
+import { nodeTypes } from './nodes';
 
 interface CanvasShellProps {
   snapToGrid: boolean;
@@ -27,9 +28,11 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
     onNodesChange,
     onEdgesChange,
     onConnect,
+    addNode,
     setSelectedNodeId,
   } = useGraphStore();
 
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useRef<ReactFlowInstance<CustomNode, CustomEdge> | null>(null);
 
   const onInit = useCallback((instance: ReactFlowInstance<CustomNode, CustomEdge>) => {
@@ -48,11 +51,66 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
     setSelectedNodeId(null);
   }, [setSelectedNodeId]);
 
+  // Drag-and-drop from sidebar palette onto canvas
+  const onDragOver = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  const onDrop = useCallback(
+    (event: React.DragEvent) => {
+      event.preventDefault();
+
+      const rawData = event.dataTransfer.getData('application/reactflow');
+      if (!rawData) return;
+
+      try {
+        const item = JSON.parse(rawData) as {
+          shape: NodeShape;
+          label: string;
+          diagramType: DiagramType;
+        };
+
+        if (!reactFlowInstance.current) return;
+
+        // Convert viewport coordinates to flow graph canvas coordinates
+        const position = reactFlowInstance.current.screenToFlowPosition({
+          x: event.clientX,
+          y: event.clientY,
+        });
+
+        const newNodeId = `node_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 5)}`;
+        const newNode: CustomNode = {
+          id: newNodeId,
+          type: item.shape,
+          position,
+          data: {
+            label: item.label,
+            shape: item.shape,
+            diagramType: item.diagramType || 'flowchart',
+          },
+        };
+
+        addNode(newNode);
+        setSelectedNodeId(newNodeId);
+      } catch (err) {
+        console.error('Failed to parse dropped node item:', err);
+      }
+    },
+    [addNode, setSelectedNodeId]
+  );
+
   return (
-    <div className="relative w-full h-full select-none bg-[var(--bg)] overflow-hidden">
+    <div
+      ref={reactFlowWrapper}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      className="relative w-full h-full select-none bg-[var(--bg)] overflow-hidden"
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}
+        nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -120,7 +178,7 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
                 Canvas is Blank
               </h3>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Add nodes by clicking the button below or using the left panel to begin diagramming.
+                Drag any shape from the left palette and drop it onto this canvas to begin diagramming.
               </p>
               <button
                 onClick={onAddQuickNode}

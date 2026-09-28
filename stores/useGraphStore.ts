@@ -11,30 +11,30 @@ import {
 } from '@xyflow/react';
 import type { CustomNode, CustomEdge, DiagramType, NodeData, EdgeData } from '@/types/graph';
 
-// Sample starter nodes so Phase 1 canvas is immediately interactive and visible
+// Sample starter nodes using custom shape types
 const INITIAL_NODES: CustomNode[] = [
   {
     id: 'start',
-    type: 'default',
+    type: 'stadium',
     position: { x: 260, y: 100 },
     data: { label: 'Start (Stadium)', shape: 'stadium', diagramType: 'flowchart' },
   },
   {
     id: 'process1',
-    type: 'default',
+    type: 'rect',
     position: { x: 260, y: 220 },
     data: { label: 'Fetch & Validate Data', shape: 'rect', diagramType: 'flowchart' },
   },
   {
     id: 'decision',
-    type: 'default',
-    position: { x: 260, y: 340 },
+    type: 'diamond',
+    position: { x: 248, y: 340 },
     data: { label: 'Is Valid Input?', shape: 'diamond', diagramType: 'flowchart' },
   },
   {
     id: 'end',
-    type: 'default',
-    position: { x: 260, y: 480 },
+    type: 'round',
+    position: { x: 260, y: 490 },
     data: { label: 'Render Canvas Output', shape: 'round', diagramType: 'flowchart' },
   },
 ];
