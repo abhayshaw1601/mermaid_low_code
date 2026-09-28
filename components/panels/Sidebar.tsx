@@ -25,12 +25,14 @@ interface SidebarProps {
   onAddShape: (shape: NodeShape, label: string) => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  width?: number;
 }
 
 export function Sidebar({
   onAddShape,
   isCollapsed = false,
   onToggleCollapse,
+  width = 260,
 }: SidebarProps) {
   const {
     nodes,
@@ -113,7 +115,10 @@ export function Sidebar({
   }
 
   return (
-    <aside className="w-64 border-r border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-10 transition-all">
+    <aside
+      style={{ width: `${width}px` }}
+      className="border-r border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-10"
+    >
       {/* Header */}
       <div className="p-3.5 border-b border-[var(--border)] flex items-center justify-between">
         <div className="flex items-center gap-2">

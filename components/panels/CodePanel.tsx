@@ -18,6 +18,7 @@ interface CodePanelProps {
   isOpen: boolean;
   onToggle: () => void;
   parseError: string | null;
+  width?: number;
 }
 
 export function CodePanel({
@@ -26,6 +27,7 @@ export function CodePanel({
   isOpen,
   onToggle,
   parseError,
+  width = 380,
 }: CodePanelProps) {
   const [copied, setCopied] = useState(false);
   const [localCode, setLocalCode] = useState(code);
@@ -56,7 +58,10 @@ export function CodePanel({
   const lineCount = localCode.split('\n').length;
 
   return (
-    <aside className="w-80 md:w-96 border-l border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-20 shadow-xl animate-in slide-in-from-right duration-200">
+    <aside
+      style={{ width: `${width}px` }}
+      className="border-l border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-20 shadow-xl"
+    >
       {/* Header */}
       <div className="p-3 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface-subtle)]">
         <div className="flex items-center gap-2">

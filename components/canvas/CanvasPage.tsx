@@ -29,6 +29,12 @@ export function CanvasPage() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [parseError, setParseError] = useState<string | null>(null);
 
+  // Splitter resizable dimensions
+  const [sidebarWidth, setSidebarWidth] = useState(260);
+  const [codePanelWidth, setCodePanelWidth] = useState(380);
+  const [previewHeight, setPreviewHeight] = useState(280);
+  const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
+
   const {
     nodes,
     edges,
@@ -120,6 +126,92 @@ export function CanvasPage() {
     [addNode, nodes.length]
   );
 
+  // Resize handler for Sidebar
+  const handleSidebarResizeStart = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = sidebarWidth;
+
+      const onMouseMove = (moveEvent: MouseEvent) => {
+        const deltaX = moveEvent.clientX - startX;
+        const newWidth = Math.min(Math.max(startWidth + deltaX, 180), 520);
+        setSidebarWidth(newWidth);
+      };
+
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      };
+
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    },
+    [sidebarWidth]
+  );
+
+  // Resize handler for CodePanel
+  const handleCodeResizeStart = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = codePanelWidth;
+
+      const onMouseMove = (moveEvent: MouseEvent) => {
+        const deltaX = startX - moveEvent.clientX; // dragging left increases width
+        const newWidth = Math.min(Math.max(startWidth + deltaX, 260), 750);
+        setCodePanelWidth(newWidth);
+      };
+
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      };
+
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    },
+    [codePanelWidth]
+  );
+
+  // Resize handler for PreviewPanel (vertical drag upward increases height)
+  const handlePreviewResizeStart = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      setIsPreviewMaximized(false);
+      const startY = e.clientY;
+      const startHeight = previewHeight;
+
+      const onMouseMove = (moveEvent: MouseEvent) => {
+        const deltaY = startY - moveEvent.clientY; // dragging up increases height
+        const maxHeight = typeof window !== 'undefined' ? window.innerHeight - 140 : 700;
+        const newHeight = Math.min(Math.max(startHeight + deltaY, 100), maxHeight);
+        setPreviewHeight(newHeight);
+      };
+
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      };
+
+      document.body.style.cursor = 'row-resize';
+      document.body.style.userSelect = 'none';
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    },
+    [previewHeight]
+  );
+
   const handleAddQuickNode = useCallback(() => {
     handleAddShape('rect', 'Process Step');
   }, [handleAddShape]);
@@ -199,10 +291,23 @@ export function CanvasPage() {
       <div className="flex flex-1 w-full h-[calc(100vh-3.5rem)] overflow-hidden">
         {/* Left: Shape Palette */}
         <Sidebar
+          width={sidebarWidth}
           onAddShape={handleAddShape}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         />
+
+        {/* Resizable Divider: Sidebar <-> Center */}
+        {!isSidebarCollapsed && (
+          <div
+            onMouseDown={handleSidebarResizeStart}
+            onDoubleClick={() => setSidebarWidth(260)}
+            className="w-1.5 hover:w-2 bg-[var(--border)]/70 hover:bg-[var(--accent)] active:bg-[var(--accent)] cursor-col-resize transition-all select-none z-20 flex items-center justify-center group shrink-0"
+            title="Drag to resize Palette width • Double-click to reset"
+          >
+            <div className="w-0.5 h-6 rounded-full bg-[var(--text-muted)] group-hover:bg-white group-active:bg-white transition-colors" />
+          </div>
+        )}
 
         {/* Center: Canvas + Bottom Preview Drawer */}
         <div className="flex-1 flex flex-col h-full relative overflow-hidden">
@@ -216,13 +321,31 @@ export function CanvasPage() {
           </main>
 
           {/* Bottom: Official Mermaid SVG Preview Drawer */}
-          <PreviewPanel
-            code={mermaidCode}
-            isOpen={isPreviewOpen}
-            onToggle={() => setIsPreviewOpen(false)}
-            onParseError={(err) => setParseError(err)}
-          />
+          {isPreviewOpen && (
+            <PreviewPanel
+              code={mermaidCode}
+              isOpen={isPreviewOpen}
+              onToggle={() => setIsPreviewOpen(false)}
+              onParseError={(err) => setParseError(err)}
+              height={previewHeight}
+              onResizeStart={handlePreviewResizeStart}
+              isMaximized={isPreviewMaximized}
+              onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
+            />
+          )}
         </div>
+
+        {/* Resizable Divider: Center <-> CodePanel */}
+        {isCodeOpen && (
+          <div
+            onMouseDown={handleCodeResizeStart}
+            onDoubleClick={() => setCodePanelWidth(380)}
+            className="w-1.5 hover:w-2 bg-[var(--border)]/70 hover:bg-[var(--accent)] active:bg-[var(--accent)] cursor-col-resize transition-all select-none z-20 flex items-center justify-center group shrink-0"
+            title="Drag to resize Code Editor width • Double-click to reset"
+          >
+            <div className="w-0.5 h-6 rounded-full bg-[var(--text-muted)] group-hover:bg-white group-active:bg-white transition-colors" />
+          </div>
+        )}
 
         {/* Right: Live Mermaid Code Editor Drawer */}
         <CodePanel
@@ -231,6 +354,7 @@ export function CanvasPage() {
           isOpen={isCodeOpen}
           onToggle={() => setIsCodeOpen(false)}
           parseError={parseError}
+          width={codePanelWidth}
         />
       </div>
 
