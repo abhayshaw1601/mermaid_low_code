@@ -9,6 +9,8 @@ import {
   Trash,
   Check,
   CaretDown,
+  Code,
+  Eye,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
@@ -18,12 +20,20 @@ interface TopbarProps {
   snapToGrid: boolean;
   onToggleSnapToGrid: () => void;
   onOpenCustomModal: () => void;
+  isCodeOpen: boolean;
+  onToggleCode: () => void;
+  isPreviewOpen: boolean;
+  onTogglePreview: () => void;
 }
 
 export function Topbar({
   snapToGrid,
   onToggleSnapToGrid,
   onOpenCustomModal,
+  isCodeOpen,
+  onToggleCode,
+  isPreviewOpen,
+  onTogglePreview,
 }: TopbarProps) {
   const { diagramType, setDiagramType, resetGraph } = useGraphStore();
   const [diagramDropdownOpen, setDiagramDropdownOpen] = useState(false);
@@ -167,14 +177,39 @@ export function Topbar({
         </button>
       </div>
 
-      {/* Right Controls: Theme Switcher & Status */}
-      <div className="flex items-center gap-2.5">
-        <ThemeSwitcher onOpenCustomModal={onOpenCustomModal} />
+      {/* Right Controls: Code & Preview Toggles + Theme Switcher */}
+      <div className="flex items-center gap-2">
+        {/* Toggle Live Preview Drawer Button */}
+        <button
+          onClick={onTogglePreview}
+          title="Toggle Mermaid SVG Preview Panel"
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+            isPreviewOpen
+              ? 'bg-[var(--surface-subtle)] border-[var(--accent)] text-[var(--accent)] shadow-xs'
+              : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+          }`}
+        >
+          <Eye size={15} weight={isPreviewOpen ? 'bold' : 'regular'} />
+          <span className="hidden md:inline">Preview</span>
+        </button>
 
-        <div className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[var(--accent)] px-2 py-1 rounded bg-[var(--surface-subtle)] border border-[var(--border)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)] animate-pulse" />
-          <span>Interactive</span>
-        </div>
+        {/* Toggle Live Code Panel Button */}
+        <button
+          onClick={onToggleCode}
+          title="Toggle Mermaid Code Panel"
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+            isCodeOpen
+              ? 'bg-[var(--surface-subtle)] border-[var(--accent)] text-[var(--accent)] shadow-xs'
+              : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+          }`}
+        >
+          <Code size={15} weight={isCodeOpen ? 'bold' : 'regular'} />
+          <span className="hidden md:inline">Code</span>
+        </button>
+
+        <div className="h-5 w-px bg-[var(--border)] mx-0.5" />
+
+        <ThemeSwitcher onOpenCustomModal={onOpenCustomModal} />
       </div>
     </header>
   );
