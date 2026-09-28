@@ -5,11 +5,13 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { Topbar } from '@/components/layout/Topbar';
 import { Sidebar } from '@/components/panels/Sidebar';
 import { CanvasShell } from '@/components/canvas/CanvasShell';
+import { CustomThemeModal } from '@/components/theme/CustomThemeModal';
 import { useGraphStore } from '@/stores/useGraphStore';
 import type { NodeShape, CustomNode } from '@/types/graph';
 
 export function CanvasPage() {
   const [snapToGrid, setSnapToGrid] = useState(false);
+  const [customThemeModalOpen, setCustomThemeModalOpen] = useState(false);
   const { addNode, nodes, selectedNodeId, removeNode } = useGraphStore();
 
   const handleAddShape = useCallback(
@@ -59,6 +61,7 @@ export function CanvasPage() {
       <Topbar
         snapToGrid={snapToGrid}
         onToggleSnapToGrid={() => setSnapToGrid(!snapToGrid)}
+        onOpenCustomModal={() => setCustomThemeModalOpen(true)}
       />
 
       <div className="flex flex-1 w-full h-[calc(100vh-3.5rem)] overflow-hidden">
@@ -73,6 +76,12 @@ export function CanvasPage() {
           </ReactFlowProvider>
         </main>
       </div>
+
+      {/* Phase 4: Custom Theme Builder Modal */}
+      <CustomThemeModal
+        isOpen={customThemeModalOpen}
+        onClose={() => setCustomThemeModalOpen(false)}
+      />
     </div>
   );
 }

@@ -4,31 +4,29 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowUUpLeft,
   ArrowUUpRight,
-  Palette,
   FlowArrow,
   GridFour,
   Trash,
   Check,
   CaretDown,
-  Sparkle,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
-import { useThemeStore } from '@/stores/useThemeStore';
-import { THEMES } from '@/lib/themes';
-import type { DiagramType, ThemeName } from '@/types/graph';
+import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
+import type { DiagramType } from '@/types/graph';
 
 interface TopbarProps {
   snapToGrid: boolean;
   onToggleSnapToGrid: () => void;
-  onFitView?: () => void;
+  onOpenCustomModal: () => void;
 }
 
-export function Topbar({ snapToGrid, onToggleSnapToGrid, onFitView }: TopbarProps) {
+export function Topbar({
+  snapToGrid,
+  onToggleSnapToGrid,
+  onOpenCustomModal,
+}: TopbarProps) {
   const { diagramType, setDiagramType, resetGraph } = useGraphStore();
-  const { theme, setTheme } = useThemeStore();
-  const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
   const [diagramDropdownOpen, setDiagramDropdownOpen] = useState(false);
-  const themeMenuRef = useRef<HTMLDivElement>(null);
   const diagramMenuRef = useRef<HTMLDivElement>(null);
 
   // Undo / Redo from temporal store
@@ -38,9 +36,6 @@ export function Topbar({ snapToGrid, onToggleSnapToGrid, onFitView }: TopbarProp
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
-        setThemeDropdownOpen(false);
-      }
       if (diagramMenuRef.current && !diagramMenuRef.current.contains(e.target as Node)) {
         setDiagramDropdownOpen(false);
       }
@@ -172,76 +167,9 @@ export function Topbar({ snapToGrid, onToggleSnapToGrid, onFitView }: TopbarProp
         </button>
       </div>
 
-      {/* Right Controls: Theme Selector */}
+      {/* Right Controls: Theme Switcher & Status */}
       <div className="flex items-center gap-2.5">
-        <div className="relative" ref={themeMenuRef}>
-          <button
-            onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--border)] text-xs font-medium text-[var(--text)] transition-colors"
-          >
-            <Palette size={15} className="text-[var(--accent)]" />
-            <span className="capitalize">{theme.replace('-', ' ')}</span>
-            <span
-              className="w-2.5 h-2.5 rounded-full border border-white/20"
-              style={{
-                backgroundColor:
-                  theme === 'custom' ? 'var(--accent)' : THEMES[theme as keyof typeof THEMES]?.accent || 'var(--accent)',
-              }}
-            />
-            <CaretDown size={12} className="text-[var(--text-muted)]" />
-          </button>
-
-          {themeDropdownOpen && (
-            <div className="absolute top-full right-0 mt-1.5 w-56 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl z-50 flex flex-col gap-1">
-              <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                Color Themes (7 Presets)
-              </div>
-              {Object.values(THEMES).map((t) => (
-                <button
-                  key={t.name}
-                  onClick={() => {
-                    setTheme(t.name as ThemeName);
-                    setThemeDropdownOpen(false);
-                  }}
-                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-left transition-colors ${
-                    theme === t.name
-                      ? 'bg-[var(--surface-subtle)] text-[var(--accent)] font-medium border border-[var(--border)]'
-                      : 'text-[var(--text)] hover:bg-[var(--surface-subtle)]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className="w-3.5 h-3.5 rounded-full border border-black/20 flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: t.accent }}
-                    />
-                    <span>{t.label}</span>
-                  </div>
-                  {theme === t.name && <Check size={14} weight="bold" />}
-                </button>
-              ))}
-
-              <div className="h-px bg-[var(--border)] my-1" />
-
-              <button
-                onClick={() => {
-                  setTheme('custom');
-                  setThemeDropdownOpen(false);
-                }}
-                className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-left transition-colors ${
-                  theme === 'custom'
-                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] font-medium border border-[var(--border)]'
-                    : 'text-[var(--text)] hover:bg-[var(--surface-subtle)]'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Sparkle size={14} className="text-[var(--accent)]" />
-                  <span>Custom Theme</span>
-                </div>
-                {theme === 'custom' && <Check size={14} weight="bold" />}
-              </button>
-            </div>
-          )}
-        </div>
+        <ThemeSwitcher onOpenCustomModal={onOpenCustomModal} />
 
         <div className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[var(--accent)] px-2 py-1 rounded bg-[var(--surface-subtle)] border border-[var(--border)]">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)] animate-pulse" />
