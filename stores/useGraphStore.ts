@@ -44,6 +44,7 @@ const INITIAL_EDGES: CustomEdge[] = [
     id: 'e-start-process',
     source: 'start',
     target: 'process1',
+    type: 'custom',
     animated: true,
     data: { style: 'solid', arrowType: 'arrow' },
   },
@@ -51,12 +52,14 @@ const INITIAL_EDGES: CustomEdge[] = [
     id: 'e-process-decision',
     source: 'process1',
     target: 'decision',
+    type: 'custom',
     data: { style: 'solid', arrowType: 'arrow' },
   },
   {
     id: 'e-decision-end',
     source: 'decision',
     target: 'finish',
+    type: 'custom',
     label: 'yes',
     data: { style: 'solid', arrowType: 'arrow', label: 'yes' },
   },
@@ -67,11 +70,13 @@ export interface GraphState {
   edges: CustomEdge[];
   diagramType: DiagramType;
   selectedNodeId: string | null;
+  selectedEdgeId: string | null;
 
   setNodes: (nodes: CustomNode[]) => void;
   setEdges: (edges: CustomEdge[]) => void;
   setDiagramType: (diagramType: DiagramType) => void;
   setSelectedNodeId: (id: string | null) => void;
+  setSelectedEdgeId: (id: string | null) => void;
 
   onNodesChange: OnNodesChange<CustomNode>;
   onEdgesChange: OnEdgesChange<CustomEdge>;
@@ -80,6 +85,8 @@ export interface GraphState {
   addNode: (node: CustomNode) => void;
   updateNodeData: (id: string, data: Partial<NodeData>) => void;
   removeNode: (id: string) => void;
+  removeEdge: (id: string) => void;
+  updateEdgeLabel: (id: string, label: string) => void;
   resetGraph: () => void;
 }
 
@@ -90,11 +97,13 @@ export const useGraphStore = create<GraphState>()(
       edges: INITIAL_EDGES,
       diagramType: 'flowchart',
       selectedNodeId: null,
+      selectedEdgeId: null,
 
       setNodes: (nodes) => set({ nodes }),
       setEdges: (edges) => set({ edges }),
       setDiagramType: (diagramType) => set({ diagramType }),
-      setSelectedNodeId: (id) => set({ selectedNodeId: id }),
+      setSelectedNodeId: (id) => set({ selectedNodeId: id, selectedEdgeId: id ? null : get().selectedEdgeId }),
+      setSelectedEdgeId: (id) => set({ selectedEdgeId: id, selectedNodeId: id ? null : get().selectedNodeId }),
 
       onNodesChange: (changes) => {
         set({
@@ -113,6 +122,7 @@ export const useGraphStore = create<GraphState>()(
           edges: addEdge(
             {
               ...connection,
+              type: 'custom',
               animated: false,
               data: { style: 'solid', arrowType: 'arrow' },
             },
@@ -152,11 +162,40 @@ export const useGraphStore = create<GraphState>()(
         });
       },
 
+      removeEdge: (id) => {
+        set({
+          edges: get().edges.filter((e) => e.id !== id),
+          selectedEdgeId: get().selectedEdgeId === id ? null : get().selectedEdgeId,
+        });
+      },
+
+      updateEdgeLabel: (id, label) => {
+        const trimmed = label.trim();
+        set({
+          edges: get().edges.map((e) => {
+            if (e.id === id) {
+              return {
+                ...e,
+                label: trimmed || undefined,
+                data: {
+                  ...e.data,
+                  style: e.data?.style || 'solid',
+                  arrowType: e.data?.arrowType || 'arrow',
+                  label: trimmed || undefined,
+                },
+              };
+            }
+            return e;
+          }),
+        });
+      },
+
       resetGraph: () => {
         set({
           nodes: [],
           edges: [],
           selectedNodeId: null,
+          selectedEdgeId: null,
         });
       },
     }),

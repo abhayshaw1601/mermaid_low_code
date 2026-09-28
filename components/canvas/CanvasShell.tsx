@@ -15,6 +15,7 @@ import { useGraphStore } from '@/stores/useGraphStore';
 import { Plus, ArrowsIn, Sparkle } from '@phosphor-icons/react';
 import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
 import { nodeTypes } from './nodes';
+import { edgeTypes } from './edges';
 
 interface CanvasShellProps {
   snapToGrid: boolean;
@@ -30,6 +31,7 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
     onConnect,
     addNode,
     setSelectedNodeId,
+    setSelectedEdgeId,
   } = useGraphStore();
 
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -43,13 +45,23 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: { id: string }) => {
       setSelectedNodeId(node.id);
+      setSelectedEdgeId(null);
     },
-    [setSelectedNodeId]
+    [setSelectedNodeId, setSelectedEdgeId]
+  );
+
+  const onEdgeClick = useCallback(
+    (_: React.MouseEvent, edge: { id: string }) => {
+      setSelectedEdgeId(edge.id);
+      setSelectedNodeId(null);
+    },
+    [setSelectedEdgeId, setSelectedNodeId]
   );
 
   const onPaneClick = useCallback(() => {
     setSelectedNodeId(null);
-  }, [setSelectedNodeId]);
+    setSelectedEdgeId(null);
+  }, [setSelectedNodeId, setSelectedEdgeId]);
 
   // Drag-and-drop from sidebar palette onto canvas
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -111,15 +123,18 @@ export function CanvasShell({ snapToGrid, onAddQuickNode }: CanvasShellProps) {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onInit={onInit}
         onNodeClick={onNodeClick}
+        onEdgeClick={onEdgeClick}
         onPaneClick={onPaneClick}
         snapToGrid={snapToGrid}
         snapGrid={[16, 16]}
         defaultEdgeOptions={{
+          type: 'custom',
           animated: false,
           style: { stroke: 'var(--edge)', strokeWidth: 2 },
         }}

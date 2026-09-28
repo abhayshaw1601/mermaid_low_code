@@ -40,7 +40,9 @@ export function CanvasPage() {
     edges,
     diagramType,
     selectedNodeId,
+    selectedEdgeId,
     removeNode,
+    removeEdge,
     addNode,
     setNodes,
     setEdges,
@@ -241,8 +243,12 @@ export function CanvasPage() {
 
       const mod = e.ctrlKey || e.metaKey;
 
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedNodeId) {
-        removeNode(selectedNodeId);
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedNodeId) {
+          removeNode(selectedNodeId);
+        } else if (selectedEdgeId) {
+          removeEdge(selectedEdgeId);
+        }
       } else if (mod && e.key.toLowerCase() === 'd' && selectedNodeId) {
         e.preventDefault();
         const targetNode = nodes.find((n) => n.id === selectedNodeId);
@@ -271,7 +277,7 @@ export function CanvasPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNodeId, removeNode, nodes, edges, addNode, setNodes]);
+  }, [selectedNodeId, selectedEdgeId, removeNode, removeEdge, nodes, edges, addNode, setNodes]);
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[var(--bg)] text-[var(--text)]">

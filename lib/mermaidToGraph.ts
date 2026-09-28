@@ -184,6 +184,7 @@ export function mermaidToGraph(code: string): ParseResult | null {
     id: `e_${e.source}_${e.target}_${idx}`,
     source: e.source,
     target: e.target,
+    type: 'custom',
     label: e.label,
     animated: false,
     data: {
