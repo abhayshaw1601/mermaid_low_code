@@ -1,166 +1,139 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'motion/react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useMotionValueEvent,
+  AnimatePresence,
+} from 'motion/react';
 import {
   FlowArrow,
   ArrowRight,
+  ArrowDown,
   SquaresFour,
   DownloadSimple,
-  ArrowsOutCardinal,
-  Code,
   Check,
-  GridFour,
-  ShareNetwork,
-  Keyboard,
+  Code,
+  Cursor,
 } from '@phosphor-icons/react';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { NodeIcon } from '@/components/canvas/nodes/NodeIcon';
 import { NODE_ICONS } from '@/lib/nodeIcons';
-import type { NodeIconId } from '@/types/graph';
 
-interface DemoNode {
-  id: string;
-  label: string;
-  icon?: NodeIconId;
-  shape: 'rect' | 'round' | 'diamond' | 'stadium';
-  x: number;
-  y: number;
-}
-
-interface DemoEdge {
-  id: string;
-  from: string;
-  to: string;
-  dashed?: boolean;
-  label?: string;
-}
-
-interface DemoPreset {
-  id: string;
+interface WorkflowStepInfo {
+  step: string;
   title: string;
-  badge: string;
-  nodes: DemoNode[];
-  edges: DemoEdge[];
-  mermaid: string[];
+  description: string;
+  codeHint: string;
 }
 
-const DEMO_PRESETS: DemoPreset[] = [
+const WORKFLOW_STEPS: WorkflowStepInfo[] = [
   {
-    id: 'events',
-    title: 'Event Pipeline',
-    badge: 'flowchart TD',
-    nodes: [
-      { id: 'client', label: 'Client', icon: 'client', shape: 'rect', x: 34, y: 36 },
-      { id: 'gateway', label: 'API Gateway', icon: 'gateway', shape: 'rect', x: 240, y: 36 },
-      { id: 'kafka', label: 'Kafka', icon: 'kafka', shape: 'rect', x: 132, y: 152 },
-      { id: 'worker', label: 'Worker', icon: 'worker', shape: 'rect', x: 34, y: 266 },
-      { id: 'redis', label: 'Redis', icon: 'redis', shape: 'rect', x: 244, y: 266 },
-    ],
-    edges: [
-      { id: 'e1', from: 'client', to: 'gateway', label: 'HTTPS' },
-      { id: 'e2', from: 'gateway', to: 'kafka' },
-      { id: 'e3', from: 'kafka', to: 'worker', dashed: true },
-      { id: 'e4', from: 'kafka', to: 'redis' },
-    ],
-    mermaid: [
-      'flowchart TD',
-      '  client["Client"] -->|HTTPS| gateway["API Gateway"]',
-      '  gateway --> kafka["Kafka"]',
-      '  kafka -.-> worker["Worker"]',
-      '  kafka --> redis["Redis"]',
-    ],
+    step: '01',
+    title: 'Write Mermaid or drop your first entity',
+    description:
+      'Start in syntax or drag shapes directly onto the dotted canvas. Changes sync both ways on every keystroke.',
+    codeHint: 'erDiagram → USER',
   },
   {
-    id: 'auth',
-    title: 'Auth Flow',
-    badge: 'flowchart TD',
-    nodes: [
-      { id: 'browser', label: 'Web App', icon: 'browser', shape: 'stadium', x: 132, y: 28 },
-      { id: 'auth', label: 'Auth / IAM', icon: 'auth', shape: 'rect', x: 132, y: 132 },
-      { id: 'server', label: 'Server', icon: 'server', shape: 'rect', x: 34, y: 256 },
-      { id: 'logs', label: 'Logs / CLI', icon: 'logs', shape: 'rect', x: 242, y: 256 },
-    ],
-    edges: [
-      { id: 'a1', from: 'browser', to: 'auth', label: 'JWT' },
-      { id: 'a2', from: 'auth', to: 'server', label: 'allow' },
-      { id: 'a3', from: 'auth', to: 'logs', dashed: true, label: 'audit' },
-    ],
-    mermaid: [
-      'flowchart TD',
-      '  browser(["Web App"]) -->|JWT| auth["Auth / IAM"]',
-      '  auth -->|allow| server["Server"]',
-      '  auth -. "audit" .-> logs["Logs / CLI"]',
-    ],
+    step: '02',
+    title: 'Connect nodes & inspect dimensions',
+    description:
+      'Press A to wire crow’s-foot or arrow connectors. Select any card to resize, rename, tint, or attach icons.',
+    codeHint: 'USER ||--o{ ORDER : places',
   },
   {
-    id: 'ai',
-    title: 'AI Retrieval',
-    badge: 'flowchart TD',
-    nodes: [
-      { id: 'api', label: 'REST / GraphQL', icon: 'api', shape: 'rect', x: 24, y: 36 },
-      { id: 'ai', label: 'AI / LLM', icon: 'ai', shape: 'rect', x: 240, y: 36 },
-      { id: 'search', label: 'Search Engine', icon: 'search', shape: 'rect', x: 132, y: 152 },
-      { id: 'db', label: 'Database', icon: 'database', shape: 'rect', x: 34, y: 266 },
-      { id: 'k8s', label: 'Kubernetes', icon: 'kubernetes', shape: 'rect', x: 236, y: 266 },
-    ],
-    edges: [
-      { id: 'i1', from: 'api', to: 'ai' },
-      { id: 'i2', from: 'ai', to: 'search', label: 'query' },
-      { id: 'i3', from: 'search', to: 'db' },
-      { id: 'i4', from: 'ai', to: 'k8s', dashed: true },
-    ],
-    mermaid: [
-      'flowchart TD',
-      '  api["REST / GraphQL"] --> ai["AI / LLM"]',
-      '  ai -->|query| search["Search Engine"]',
-      '  search --> db["Database"]',
-      '  ai -.-> k8s["Kubernetes"]',
-    ],
+    step: '03',
+    title: 'Expand with ER tables & 32 infra icons',
+    description:
+      'Mix ER schemas, flowcharts, and infrastructure icons like Kafka, Redis, and Kubernetes in one diagram.',
+    codeHint: 'ORDER }o--|| PRODUCT : has',
+  },
+  {
+    step: '04',
+    title: 'Auto-layout & export transparent SVG / PNG',
+    description:
+      'Snap to a 16px grid, run Dagre auto-layout with L, and download crisp transparent vector SVG or 2x PNG.',
+    codeHint: 'Export SVG · 2x PNG · URL',
   },
 ];
 
-function getNodeCenter(node: DemoNode) {
-  return { x: node.x + 76, y: node.y + 24 };
-}
-
-function buildEdgePath(from: DemoNode, to: DemoNode) {
-  const a = getNodeCenter(from);
-  const b = getNodeCenter(to);
-  const dx = Math.abs(b.x - a.x);
-  const dy = Math.abs(b.y - a.y);
-
-  if (dy < 30 && dx > 40) {
-    const startX = a.x + 76;
-    const endX = b.x - 76;
-    const midX = (startX + endX) / 2;
-    return {
-      d: `M ${startX} ${a.y} C ${midX} ${a.y}, ${midX} ${b.y}, ${endX} ${b.y}`,
-      mx: midX,
-      my: (a.y + b.y) / 2,
-    };
-  }
-
-  const startY = a.y + 24;
-  const endY = b.y - 24;
-  const midY = (startY + endY) / 2;
-  return {
-    d: `M ${a.x} ${startY} C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${endY}`,
-    mx: (a.x + b.x) / 2,
-    my: midY,
-  };
-}
+const SCHEMA_LINES = [
+  { num: 1, text: 'erDiagram', accent: 'rose' },
+  { num: 2, text: '  USER ||--o{ ORDER : places', accent: 'plain' },
+  { num: 3, text: '  ORDER }o--|| PRODUCT : has', accent: 'plain' },
+  { num: 4, text: '  USER {', accent: 'emerald' },
+  { num: 5, text: '    int id PK', accent: 'amber' },
+  { num: 6, text: '    string email', accent: 'emerald' },
+  { num: 7, text: '    string name', accent: 'emerald' },
+  { num: 8, text: '  }', accent: 'emerald' },
+] as const;
 
 export function LandingPage() {
-  const [activePresetId, setActivePresetId] = useState<string>('events');
+  const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const [activeStep, setActiveStep] = useState(0);
   const [iconCategory, setIconCategory] = useState<
     'all' | 'compute' | 'messaging' | 'data' | 'network'
   >('all');
-  const [snapDemoOn, setSnapDemoOn] = useState(true);
 
-  const activePreset =
-    DEMO_PRESETS.find((p) => p.id === activePresetId) || DEMO_PRESETS[0];
+  const { scrollYProgress } = useScroll({
+    target: scrollTrackRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    if (latest < 0.25) setActiveStep(0);
+    else if (latest < 0.55) setActiveStep(1);
+    else if (latest < 0.8) setActiveStep(2);
+    else setActiveStep(3);
+  });
+
+  // Scroll-driven transforms across the 4 workflow stages
+  const railFillScaleY = useTransform(smoothProgress, [0, 1], [0.06, 1]);
+
+  // Stage 1: schema.mmd -> dotted crimson arrow -> USER
+  const schemaRotate = useTransform(smoothProgress, [0, 0.25], [-3.5, -2]);
+  const arrow1Progress = useTransform(smoothProgress, [0.02, 0.22], [0, 1]);
+  const userOpacity = useTransform(smoothProgress, [0.06, 0.22], [0.25, 1]);
+  const userY = useTransform(smoothProgress, [0.06, 0.22], [18, 0]);
+
+  // Stage 2: USER -> stepped crow's-foot -> ORDER (selected + cursor)
+  const arrow2Progress = useTransform(smoothProgress, [0.24, 0.44], [0, 1]);
+  const orderOpacity = useTransform(smoothProgress, [0.3, 0.48], [0, 1]);
+  const orderScale = useTransform(smoothProgress, [0.3, 0.48], [0.92, 1]);
+  const selectionOpacity = useTransform(smoothProgress, [0.38, 0.52], [0, 1]);
+  const cursorX = useTransform(smoothProgress, [0.34, 0.54], [64, 0]);
+  const cursorY = useTransform(smoothProgress, [0.34, 0.54], [38, 0]);
+
+  // Stage 3: ORDER -> PRODUCT + Kafka/Redis branch
+  const arrow3Progress = useTransform(smoothProgress, [0.54, 0.72], [0, 1]);
+  const productOpacity = useTransform(smoothProgress, [0.58, 0.76], [0, 1]);
+  const productY = useTransform(smoothProgress, [0.58, 0.76], [20, 0]);
+
+  const arrow4Progress = useTransform(smoothProgress, [0.64, 0.82], [0, 1]);
+  const infraOpacity = useTransform(smoothProgress, [0.68, 0.86], [0, 1]);
+  const infraY = useTransform(smoothProgress, [0.68, 0.86], [18, 0]);
+
+  // Stage 4: Export Ready badge
+  const exportBadgeOpacity = useTransform(smoothProgress, [0.82, 0.96], [0, 1]);
+  const exportBadgeScale = useTransform(smoothProgress, [0.82, 0.96], [0.9, 1]);
+
+  // Code lines reveal count
+  const codeReveal = useTransform(smoothProgress, [0, 0.7], [3, 8]);
+  const [visibleLines, setVisibleLines] = useState(4);
+  useMotionValueEvent(codeReveal, 'change', (v) => {
+    setVisibleLines(Math.max(3, Math.min(8, Math.round(v))));
+  });
 
   const filteredIcons =
     iconCategory === 'all'
@@ -168,15 +141,15 @@ export function LandingPage() {
       : NODE_ICONS.filter((i) => i.category === iconCategory);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] relative selection:bg-[#10b981]/20">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] relative selection:bg-[#e11d48]/20">
       {/* Subtle architectural dot backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-40"
+        className="pointer-events-none fixed inset-0 opacity-45"
         style={{
           backgroundImage:
             'radial-gradient(var(--border) 1.25px, transparent 1.25px)',
-          backgroundSize: '28px 28px',
+          backgroundSize: '24px 24px',
         }}
       />
 
@@ -184,7 +157,7 @@ export function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[#10b981] shadow-xs">
+            <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[#e11d48] shadow-xs">
               <FlowArrow size={19} weight="bold" />
             </div>
             <div className="flex items-center gap-2">
@@ -198,22 +171,22 @@ export function LandingPage() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--text-muted)]">
-            <a href="#features" className="hover:text-[var(--text)] transition-colors">
-              Features
+            <a href="#workflow-scroll" className="hover:text-[var(--text)] transition-colors">
+              Live Workflow
             </a>
             <a href="#icons" className="hover:text-[var(--text)] transition-colors">
               32 Icons
             </a>
-            <a href="#workflow" className="hover:text-[var(--text)] transition-colors">
-              Workflow
-            </a>
+            <Link href="/editor?templates=1" className="hover:text-[var(--text)] transition-colors">
+              Templates
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2.5">
             <ThemeSwitcher />
             <Link
               href="/editor"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#10b981] text-zinc-950 font-semibold text-xs hover:bg-[#059669] hover:text-white transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e11d48] text-white font-semibold text-xs hover:bg-[#be123c] transition-colors shadow-sm"
             >
               <span>Open Studio</span>
               <ArrowRight size={14} weight="bold" />
@@ -223,466 +196,494 @@ export function LandingPage() {
       </header>
 
       <main className="relative z-10">
-        {/* HERO SECTION */}
-        <section className="max-w-6xl mx-auto px-5 pt-14 pb-20 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Copy */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5 space-y-6"
+        {/* COMPACT HERO INTRO */}
+        <section className="max-w-5xl mx-auto px-5 pt-14 pb-8 text-center space-y-5">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text-muted)]"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#e11d48]" />
+            <span>Code ↔ Canvas Diagram Studio</span>
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
+            className="text-4xl sm:text-6xl font-bold tracking-[-0.04em] leading-[1.06] max-w-3xl mx-auto"
+          >
+            Scroll to build your diagram workflow.
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.1 }}
+            className="text-sm sm:text-base text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed"
+          >
+            Write Mermaid syntax or drag shapes and 32 architecture icons onto a live
+            canvas. Auto-layout with Dagre and export transparent vector SVG or 2x PNG.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.14 }}
+            className="flex flex-wrap items-center justify-center gap-3 pt-1"
+          >
+            <Link
+              href="/editor"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e11d48] text-white font-semibold text-sm hover:bg-[#be123c] transition-colors shadow-lg shadow-[#e11d48]/20"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text-muted)]">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
-                </span>
-                <span>Live visual canvas + Mermaid code sync</span>
-              </div>
+              <span>Launch Canvas Editor</span>
+              <ArrowRight size={16} weight="bold" />
+            </Link>
 
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.08]">
-                Draw architecture visually. Ship clean Mermaid.
-              </h1>
-
-              <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-lg">
-                Drag shapes and infrastructure icons onto an infinite canvas, wire edges
-                with one click, auto-arrange with Dagre, and export crisp transparent
-                SVG or 2x PNG—all synced to Mermaid syntax in real time.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/editor"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#10b981] text-zinc-950 font-semibold text-sm hover:bg-[#059669] hover:text-white transition-colors shadow-lg shadow-[#10b981]/15"
-                >
-                  <span>Launch Canvas Editor</span>
-                  <ArrowRight size={16} weight="bold" />
-                </Link>
-
-                <Link
-                  href="/editor?templates=1"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[#f59e0b]/70 text-sm font-medium text-[var(--text)] transition-colors"
-                >
-                  <SquaresFour size={16} className="text-[#f59e0b]" weight="bold" />
-                  <span>Browse 10 Templates</span>
-                </Link>
-              </div>
-
-              {/* Keyboard hint row */}
-              <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[var(--text-muted)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono text-[10px] text-[var(--text)]">
-                    /
-                  </kbd>
-                  Shapes & Icons
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono text-[10px] text-[var(--text)]">
-                    A
-                  </kbd>
-                  Connect Nodes
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono text-[10px] text-[var(--text)]">
-                    L
-                  </kbd>
-                  Auto-Layout
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono text-[10px] text-[var(--text)]">
-                    Ctrl+Z
-                  </kbd>
-                  Undo
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Right Interactive Animated Diagram Preview */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7"
+            <Link
+              href="/editor?templates=1"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[#10b981] text-sm font-medium text-[var(--text)] transition-colors"
             >
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden">
-                {/* Window Chrome + Interactive Tabs */}
-                <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-500/40" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-500/40" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-500/40" />
+              <SquaresFour size={16} className="text-[#10b981]" weight="bold" />
+              <span>Browse 10 Templates</span>
+            </Link>
+          </motion.div>
+
+          <div className="pt-4 flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+            <ArrowDown size={14} className="animate-bounce text-[#e11d48]" />
+            <span>Scroll down to watch the workflow construct step by step</span>
+          </div>
+        </section>
+
+        {/* VERTICAL SCROLL-BUILT WORKFLOW TRACK */}
+        <section
+          id="workflow-scroll"
+          ref={scrollTrackRef}
+          className="relative max-w-6xl mx-auto px-4 sm:px-6 min-h-[280vh] pb-16"
+        >
+          <div className="sticky top-16 h-[calc(100vh-4.5rem)] flex items-center">
+            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              {/* Left Vertical Step Progress Rail */}
+              <div className="lg:col-span-4 space-y-3 order-2 lg:order-1 hidden lg:block">
+                <div className="relative pl-5 space-y-4">
+                  {/* Track Line */}
+                  <div className="absolute left-1.5 top-2 bottom-2 w-0.5 bg-[var(--border)] rounded-full overflow-hidden">
+                    <motion.div
+                      style={{ scaleY: railFillScaleY, transformOrigin: 'top' }}
+                      className="w-full h-full bg-[#e11d48]"
+                    />
                   </div>
 
-                  <div className="flex items-center gap-1 bg-[var(--surface)] p-0.5 rounded-lg border border-[var(--border)]">
-                    {DEMO_PRESETS.map((preset) => {
-                      const isActive = preset.id === activePreset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => setActivePresetId(preset.id)}
-                          className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                            isActive
-                              ? 'text-[var(--text)]'
-                              : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  {WORKFLOW_STEPS.map((item, idx) => {
+                    const isCurrent = activeStep === idx;
+                    const isDone = activeStep > idx;
+                    return (
+                      <div
+                        key={item.step}
+                        className={`relative rounded-xl border p-3.5 transition-all duration-200 ${
+                          isCurrent
+                            ? 'border-[#e11d48]/60 bg-[var(--surface)] shadow-lg'
+                            : 'border-[var(--border)] bg-[var(--surface)]/55 opacity-70'
+                        }`}
+                      >
+                        <span
+                          className={`absolute -left-[19px] top-4 w-2.5 h-2.5 rounded-full border-2 transition-colors ${
+                            isCurrent
+                              ? 'bg-[#e11d48] border-[var(--bg)]'
+                              : isDone
+                                ? 'bg-[#10b981] border-[var(--bg)]'
+                                : 'bg-[var(--surface)] border-[var(--border)]'
                           }`}
-                        >
-                          {isActive && (
-                            <motion.span
-                              layoutId="hero-demo-tab"
-                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                              className="absolute inset-0 rounded-md bg-[var(--surface-subtle)] border border-[var(--border)]"
-                            />
-                          )}
-                          <span className="relative z-10">{preset.title}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                        />
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="font-mono text-[10px] font-semibold text-[#e11d48]">
+                            STEP {item.step}
+                          </span>
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
+                            {item.codeHint}
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-semibold text-[var(--text)]">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[#10b981]">
-                    {activePreset.badge}
+              {/* Right Interactive Scroll-Driven Diagram Stage */}
+              <div className="lg:col-span-8 order-1 lg:order-2">
+                {/* Mobile Step Banner */}
+                <div className="lg:hidden mb-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-[10px] text-[#e11d48] font-semibold">
+                      STEP {WORKFLOW_STEPS[activeStep].step}
+                    </span>
+                    <div className="text-xs font-semibold">
+                      {WORKFLOW_STEPS[activeStep].title}
+                    </div>
+                  </div>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-muted)] shrink-0">
+                    {WORKFLOW_STEPS[activeStep].codeHint}
                   </span>
                 </div>
 
-                {/* Live Animated Mini-Canvas */}
+                {/* Aspect-Matched Coordinate Stage (760 x 560) */}
                 <div
-                  className="relative h-[340px] bg-[var(--bg)] overflow-hidden"
+                  className="relative w-full aspect-[760/560] rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur-sm shadow-2xl overflow-hidden"
                   style={{
                     backgroundImage:
-                      'radial-gradient(var(--border) 1px, transparent 1px)',
+                      'radial-gradient(var(--border) 1.1px, transparent 1.1px)',
                     backgroundSize: '18px 18px',
                   }}
                 >
-                  {/* Animated Edges SVG */}
+                  {/* SVG Connectors Overlay (exact 760 x 560 coordinate system) */}
                   <svg
-                    viewBox="0 0 430 340"
-                    className="w-full h-full pointer-events-none"
-                    preserveAspectRatio="xMidYMid meet"
+                    viewBox="0 0 760 560"
+                    className="absolute inset-0 w-full h-full pointer-events-none"
+                    preserveAspectRatio="none"
                   >
-                    <defs>
-                      <marker
-                        id="lp-arrow"
-                        viewBox="0 0 10 10"
-                        refX="8"
-                        refY="5"
-                        markerWidth="5.5"
-                        markerHeight="5.5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--edge)" />
-                      </marker>
-                    </defs>
+                    {/* 1. Curved dotted crimson arrow: schema.mmd -> USER */}
+                    <motion.path
+                      d="M 294 134 C 330 148, 344 108, 376 112"
+                      fill="none"
+                      stroke="#e11d48"
+                      strokeWidth="2.5"
+                      strokeDasharray="5 5"
+                      strokeLinecap="round"
+                      style={{ pathLength: arrow1Progress }}
+                    />
+                    <motion.path
+                      d="M 368 105 L 378 112 L 368 119"
+                      fill="none"
+                      stroke="#e11d48"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ opacity: arrow1Progress }}
+                    />
 
-                    <AnimatePresence mode="wait">
-                      <motion.g
-                        key={activePreset.id}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        {activePreset.edges.map((edge, idx) => {
-                          const fromNode = activePreset.nodes.find((n) => n.id === edge.from);
-                          const toNode = activePreset.nodes.find((n) => n.id === edge.to);
-                          if (!fromNode || !toNode) return null;
-                          const { d, mx, my } = buildEdgePath(fromNode, toNode);
-                          return (
-                            <g key={edge.id}>
-                              <motion.path
-                                d={d}
-                                fill="none"
-                                stroke="var(--edge)"
-                                strokeWidth="1.8"
-                                strokeDasharray={edge.dashed ? '5 4' : undefined}
-                                markerEnd="url(#lp-arrow)"
-                                initial={{ pathLength: 0, opacity: 0.3 }}
-                                animate={{ pathLength: 1, opacity: 1 }}
-                                transition={{ duration: 0.55, delay: idx * 0.08 }}
-                              />
-                              {/* Traveling data pulse */}
-                              <circle r="3" fill={edge.dashed ? '#f59e0b' : '#10b981'}>
-                                <animateMotion
-                                  dur={`${2.1 + idx * 0.35}s`}
-                                  repeatCount="indefinite"
-                                  path={d}
-                                />
-                              </circle>
-                              {edge.label && (
-                                <g>
-                                  <rect
-                                    x={mx - 24}
-                                    y={my - 10}
-                                    width="48"
-                                    height="20"
-                                    rx="10"
-                                    fill="var(--surface)"
-                                    stroke="var(--border)"
-                                    strokeWidth="1"
-                                  />
-                                  <text
-                                    x={mx}
-                                    y={my + 3.5}
-                                    textAnchor="middle"
-                                    fill="var(--text-muted)"
-                                    fontSize="9.5"
-                                    fontFamily="var(--font-mono)"
-                                  >
-                                    {edge.label}
-                                  </text>
-                                </g>
-                              )}
-                            </g>
-                          );
-                        })}
-                      </motion.g>
-                    </AnimatePresence>
+                    {/* 2. Stepped crow's-foot connector: USER -> ORDER */}
+                    <motion.path
+                      d="M 482 186 L 482 220 L 351 220 L 351 246"
+                      fill="none"
+                      stroke="#e11d48"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ pathLength: arrow2Progress }}
+                    />
+                    {/* Crow's-foot ticks on USER -> ORDER */}
+                    <motion.g style={{ opacity: arrow2Progress }}>
+                      <line x1="475" y1="196" x2="489" y2="196" stroke="#e11d48" strokeWidth="2" />
+                      <line x1="475" y1="202" x2="489" y2="202" stroke="#e11d48" strokeWidth="2" />
+                      <path
+                        d="M 344 235 L 351 246 L 358 235"
+                        fill="none"
+                        stroke="#e11d48"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </motion.g>
+
+                    {/* 3. Stepped crow's-foot connector: ORDER -> PRODUCT */}
+                    <motion.path
+                      d="M 466 336 L 482 336 L 482 460 L 494 460"
+                      fill="none"
+                      stroke="#e11d48"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ pathLength: arrow3Progress }}
+                    />
+                    <motion.g style={{ opacity: arrow3Progress }}>
+                      <path
+                        d="M 476 329 L 466 336 L 476 343"
+                        fill="none"
+                        stroke="#e11d48"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <line x1="487" y1="452" x2="487" y2="468" stroke="#e11d48" strokeWidth="2" />
+                    </motion.g>
+
+                    {/* 4. Stepped emerald branch: ORDER -> Kafka / Redis */}
+                    <motion.path
+                      d="M 236 336 L 122 336 L 122 374"
+                      fill="none"
+                      stroke="#10b981"
+                      strokeWidth="2.2"
+                      strokeDasharray="5 4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ pathLength: arrow4Progress }}
+                    />
+                    <motion.path
+                      d="M 116 365 L 122 375 L 128 365"
+                      fill="none"
+                      stroke="#10b981"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ opacity: arrow4Progress }}
+                    />
                   </svg>
 
-                  {/* Animated Nodes Layer */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="relative w-[430px] h-[340px] max-w-full">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={activePreset.id}
-                          className="relative w-full h-full"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          {activePreset.nodes.map((node, idx) => (
-                            <motion.div
-                              key={node.id}
-                              initial={{ opacity: 0, scale: 0.9, y: 8 }}
-                              animate={{ opacity: 1, scale: 1, y: 0 }}
-                              transition={{
-                                type: 'spring',
-                                stiffness: 360,
-                                damping: 26,
-                                delay: idx * 0.05,
-                              }}
-                              whileHover={{ y: -2 }}
-                              style={{ left: `${(node.x / 430) * 100}%`, top: `${(node.y / 340) * 100}%` }}
-                              className={`pointer-events-auto absolute w-[148px] h-[46px] px-2.5 border border-[var(--border)] bg-[var(--surface)] shadow-lg flex items-center gap-2 transition-colors hover:border-[#10b981] ${
-                                node.shape === 'stadium' ? 'rounded-full justify-center' : 'rounded-lg'
-                              }`}
-                            >
-                              {node.icon && (
-                                <span className="w-7 h-7 rounded-md bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] shrink-0">
-                                  <NodeIcon icon={node.icon} size={15} />
-                                </span>
-                              )}
-                              <span className="text-[11.5px] font-medium text-[var(--text)] truncate">
-                                {node.label}
-                              </span>
-                            </motion.div>
-                          ))}
-                        </motion.div>
-                      </AnimatePresence>
+                  {/* Node 0: Tilted Dark Code Card (schema.mmd) */}
+                  <motion.div
+                    style={{
+                      left: '3.2%',
+                      top: '3.2%',
+                      width: '36.2%',
+                      rotate: schemaRotate,
+                    }}
+                    className="absolute rounded-xl bg-[#11131b] text-zinc-100 border border-zinc-800 shadow-[0_18px_38px_rgba(0,0,0,0.35)] overflow-hidden"
+                  >
+                    <div className="px-3 py-1.5 border-b border-zinc-800/80 flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-zinc-600" />
+                        <span className="w-2 h-2 rounded-full bg-zinc-600" />
+                        <span className="w-2 h-2 rounded-full bg-zinc-600" />
+                      </div>
+                      <span className="font-mono text-[9px] text-zinc-400">
+                        schema.mmd
+                      </span>
                     </div>
-                  </div>
-                </div>
+                    <div className="p-2.5 sm:p-3 font-mono text-[8.5px] sm:text-[10.5px] leading-[1.45] space-y-0.5">
+                      {SCHEMA_LINES.slice(0, visibleLines).map((line) => (
+                        <div
+                          key={line.num}
+                          className={
+                            line.accent === 'rose'
+                              ? 'text-[#f43f5e] font-semibold'
+                              : line.accent === 'amber'
+                                ? 'text-[#f59e0b]'
+                                : line.accent === 'emerald'
+                                  ? 'text-[#10b981]'
+                                  : 'text-zinc-200'
+                          }
+                        >
+                          {line.text}
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
 
-                {/* Live Synchronized Mermaid Code Strip */}
-                <div className="border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 font-mono text-[11px] leading-relaxed overflow-x-auto">
-                  <div className="flex items-center justify-between mb-1.5 text-[10px] text-[var(--text-muted)]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Code size={12} className="text-[#10b981]" weight="bold" />
-                      <span>Generated Mermaid Syntax</span>
-                    </span>
-                    <span className="text-[#10b981]">Synced</span>
-                  </div>
-                  <AnimatePresence mode="wait">
-                    <motion.pre
-                      key={activePreset.id}
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-[var(--text)] whitespace-pre"
+                  {/* Node 1: USER ER Card */}
+                  <motion.div
+                    style={{
+                      left: '50%',
+                      top: '6.8%',
+                      width: '27%',
+                      opacity: userOpacity,
+                      y: userY,
+                    }}
+                    className="absolute rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden"
+                  >
+                    <div className="bg-[#e11d48] text-white px-3 py-1.5 text-[10px] sm:text-xs font-bold tracking-wide">
+                      USER
+                    </div>
+                    <div className="divide-y divide-[var(--border)] text-[9px] sm:text-[11px]">
+                      <div className="px-3 py-1.5 flex items-center justify-between">
+                        <span className="font-semibold">id</span>
+                        <span className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
+                          <span>int</span>
+                          <span className="px-1 py-0.2 rounded bg-[#e11d48]/15 text-[#e11d48] font-bold text-[8px]">
+                            PK
+                          </span>
+                        </span>
+                      </div>
+                      <div className="px-3 py-1.5 flex items-center justify-between">
+                        <span className="font-medium">email</span>
+                        <span className="font-mono text-[var(--text-muted)]">string</span>
+                      </div>
+                      <div className="px-3 py-1.5 flex items-center justify-between">
+                        <span className="font-medium">name</span>
+                        <span className="font-mono text-[var(--text-muted)]">string</span>
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* Node 2: ORDER ER Card (Selected with Bounding Box + Handles + Cursor) */}
+                  <motion.div
+                    style={{
+                      left: '31%',
+                      top: '44.5%',
+                      width: '30.2%',
+                      opacity: orderOpacity,
+                      scale: orderScale,
+                    }}
+                    className="absolute"
+                  >
+                    {/* Crimson selection frame + corner handles */}
+                    <motion.div
+                      style={{ opacity: selectionOpacity }}
+                      className="pointer-events-none absolute -inset-2 border border-[#e11d48] rounded-sm"
                     >
-                      {activePreset.mermaid.join('\n')}
-                    </motion.pre>
-                  </AnimatePresence>
+                      <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border border-[#e11d48]" />
+                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border border-[#e11d48]" />
+                      <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border border-[#e11d48]" />
+                      <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border border-[#e11d48]" />
+
+                      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-[#e11d48] text-white font-mono text-[9px] font-semibold whitespace-nowrap shadow">
+                        316 × 250
+                      </span>
+                    </motion.div>
+
+                    {/* Card body */}
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden relative">
+                      <div className="bg-[#e11d48] text-white px-3 py-1.5 text-[10px] sm:text-xs font-bold tracking-wide flex items-center justify-between">
+                        <span>ORDER</span>
+                      </div>
+                      <div className="divide-y divide-[var(--border)] text-[9px] sm:text-[11px]">
+                        <div className="px-3 py-1.5 flex items-center justify-between">
+                          <span className="font-semibold">id</span>
+                          <span className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
+                            <span>int</span>
+                            <span className="px-1 py-0.2 rounded bg-[#e11d48]/15 text-[#e11d48] font-bold text-[8px]">
+                              PK
+                            </span>
+                          </span>
+                        </div>
+                        <div className="px-3 py-1.5 flex items-center justify-between">
+                          <span className="font-medium">user_id</span>
+                          <span className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
+                            <span>int</span>
+                            <span className="px-1 py-0.2 rounded bg-[#f59e0b]/15 text-[#f59e0b] font-bold text-[8px]">
+                              FK
+                            </span>
+                          </span>
+                        </div>
+                        <div className="px-3 py-1.5 flex items-center justify-between">
+                          <span className="font-medium">product_id</span>
+                          <span className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
+                            <span>int</span>
+                            <span className="px-1 py-0.2 rounded bg-[#f59e0b]/15 text-[#f59e0b] font-bold text-[8px]">
+                              FK
+                            </span>
+                          </span>
+                        </div>
+                        <div className="px-3 py-1.5 flex items-center justify-between">
+                          <span className="font-medium">total</span>
+                          <span className="font-mono text-[var(--text-muted)]">decimal</span>
+                        </div>
+                      </div>
+
+                      {/* Animated Pointer Cursor */}
+                      <motion.div
+                        style={{ x: cursorX, y: cursorY, opacity: selectionOpacity }}
+                        className="pointer-events-none absolute top-1.5 right-6 drop-shadow-md"
+                      >
+                        <Cursor
+                          size={22}
+                          weight="fill"
+                          className="text-zinc-950 stroke-white stroke-[12]"
+                        />
+                      </motion.div>
+                    </div>
+                  </motion.div>
+
+                  {/* Node 3: PRODUCT ER Card */}
+                  <motion.div
+                    style={{
+                      left: '65.2%',
+                      top: '68.8%',
+                      width: '28.2%',
+                      opacity: productOpacity,
+                      y: productY,
+                    }}
+                    className="absolute rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden"
+                  >
+                    <div className="bg-[#e11d48] text-white px-3 py-1.5 text-[10px] sm:text-xs font-bold tracking-wide">
+                      PRODUCT
+                    </div>
+                    <div className="divide-y divide-[var(--border)] text-[9px] sm:text-[11px]">
+                      <div className="px-3 py-1.5 flex items-center justify-between">
+                        <span className="font-semibold">id</span>
+                        <span className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
+                          <span>int</span>
+                          <span className="px-1 py-0.2 rounded bg-[#e11d48]/15 text-[#e11d48] font-bold text-[8px]">
+                            PK
+                          </span>
+                        </span>
+                      </div>
+                      <div className="px-3 py-1.5 flex items-center justify-between">
+                        <span className="font-medium">title</span>
+                        <span className="font-mono text-[var(--text-muted)]">string</span>
+                      </div>
+                      <div className="px-3 py-1.5 flex items-center justify-between">
+                        <span className="font-medium">price</span>
+                        <span className="font-mono text-[var(--text-muted)]">decimal</span>
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* Node 4: Live Architecture Icon Branch (Kafka + Redis) */}
+                  <motion.div
+                    style={{
+                      left: '4%',
+                      top: '67.5%',
+                      width: '23.8%',
+                      opacity: infraOpacity,
+                      y: infraY,
+                    }}
+                    className="absolute space-y-2"
+                  >
+                    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 shadow-md flex items-center gap-2">
+                      <span className="w-6 h-6 rounded bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                        <NodeIcon icon="kafka" size={14} />
+                      </span>
+                      <span className="text-[10px] sm:text-xs font-medium truncate">
+                        Kafka Events
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 shadow-md flex items-center gap-2">
+                      <span className="w-6 h-6 rounded bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                        <NodeIcon icon="redis" size={14} />
+                      </span>
+                      <span className="text-[10px] sm:text-xs font-medium truncate">
+                        Redis Cache
+                      </span>
+                    </div>
+                  </motion.div>
+
+                  {/* Stage 4: Export Ready Pill */}
+                  <motion.div
+                    style={{
+                      right: '4%',
+                      top: '56%',
+                      opacity: exportBadgeOpacity,
+                      scale: exportBadgeScale,
+                    }}
+                    className="absolute rounded-xl border border-[#10b981]/60 bg-[var(--surface)]/95 px-3 py-2 shadow-xl flex items-center gap-2"
+                  >
+                    <DownloadSimple size={14} className="text-[#10b981]" weight="bold" />
+                    <span className="text-[10px] sm:text-xs font-semibold">
+                      Transparent SVG · 2x PNG
+                    </span>
+                    <Check size={13} className="text-[#10b981]" weight="bold" />
+                  </motion.div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
-        {/* FEATURES BENTO */}
-        <section id="features" className="max-w-6xl mx-auto px-5 py-14 border-t border-[var(--border)]">
-          <div className="mb-10 max-w-xl">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Built for fast architectural thinking
-            </h2>
-            <p className="text-sm text-[var(--text-muted)] mt-2">
-              Every tool stays out of your way until you need it—floating rail controls,
-              live code editing, and instant vector exports.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            {/* Card 1: Bidirectional Sync */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              className="md:col-span-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-col justify-between gap-6"
-            >
-              <div className="space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center text-[#10b981]">
-                  <Code size={18} weight="bold" />
-                </div>
-                <h3 className="text-base font-semibold">Bidirectional Live Sync</h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                  Edit visually on the canvas or write Mermaid syntax directly. Changes flow
-                  both ways while preserving your custom node icons and colors.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-[11px] font-mono">
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5 flex items-center gap-2">
-                  <span className="w-6 h-6 rounded bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                    <NodeIcon icon="kafka" size={14} />
-                  </span>
-                  <span className="truncate font-sans text-xs font-medium">Kafka Broker</span>
-                </div>
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-muted)] flex items-center justify-between">
-                  <span className="truncate">kafka[&quot;Kafka Broker&quot;]</span>
-                  <Check size={13} className="text-[#10b981] shrink-0" weight="bold" />
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 2: Transparent Vector Exports */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              className="md:col-span-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-col justify-between gap-6"
-            >
-              <div className="space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center text-[#f59e0b]">
-                  <DownloadSimple size={18} weight="bold" />
-                </div>
-                <h3 className="text-base font-semibold">Transparent SVG & 2x PNG</h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                  Download directly from the canvas with transparent backgrounds and embedded
-                  vector icons—ready for docs, slides, and READMEs.
-                </p>
-              </div>
-
-              <div
-                className="rounded-xl border border-[var(--border)] p-4 flex items-center justify-between gap-2"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(45deg, var(--surface-subtle) 25%, transparent 25%), linear-gradient(-45deg, var(--surface-subtle) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--surface-subtle) 75%), linear-gradient(-45deg, transparent 75%, var(--surface-subtle) 75%)',
-                  backgroundSize: '14px 14px',
-                  backgroundPosition: '0 0, 0 7px, 7px -7px, -7px 0px',
-                }}
-              >
-                <span className="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[11px] font-mono font-semibold shadow-sm">
-                  .SVG Vector
-                </span>
-                <span className="px-2.5 py-1 rounded-md border border-[#10b981]/50 bg-[var(--surface)] text-[11px] font-mono font-semibold text-[#10b981] shadow-sm">
-                  .PNG 2x
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Card 3: Dagre Layout & 16px Snap */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              className="md:col-span-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-col justify-between gap-5"
-            >
-              <div className="space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center text-[#10b981]">
-                  <GridFour size={18} weight="bold" />
-                </div>
-                <h3 className="text-base font-semibold">16px Grid Snap & Auto-Layout</h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                  Toggle precision 16px snapping or run Dagre hierarchy auto-layout anytime
-                  with a single keystroke.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => setSnapDemoOn((prev) => !prev)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium border flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    snapDemoOn
-                      ? 'bg-[var(--surface)] border-[#10b981] text-[var(--text)]'
-                      : 'border-[var(--border)] text-[var(--text-muted)]'
-                  }`}
-                >
-                  <GridFour size={14} weight={snapDemoOn ? 'fill' : 'regular'} />
-                  <span>Snap {snapDemoOn ? 'ON' : 'OFF'}</span>
-                </button>
-                <div className="flex items-center gap-2">
-                  <motion.span
-                    animate={{ y: snapDemoOn ? 0 : -4, rotate: snapDemoOn ? 0 : -3 }}
-                    className="px-2 py-1 rounded border border-[var(--border)] bg-[var(--surface)] text-[10px] font-mono"
-                  >
-                    Node A
-                  </motion.span>
-                  <motion.span
-                    animate={{ y: snapDemoOn ? 0 : 4, rotate: snapDemoOn ? 0 : 2 }}
-                    className="px-2 py-1 rounded border border-[var(--border)] bg-[var(--surface)] text-[10px] font-mono"
-                  >
-                    Node B
-                  </motion.span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 4: Diagram Modes & Share */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              className="md:col-span-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-col justify-between gap-5"
-            >
-              <div className="space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center text-[#f59e0b]">
-                  <ShareNetwork size={18} weight="bold" />
-                </div>
-                <h3 className="text-base font-semibold">
-                  4 Diagram Modes & Instant URL Sharing
-                </h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                  Switch between Flowchart, Sequence, ER, and Class diagrams. Share
-                  interactive state links or copy GitHub-ready Markdown fences.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {['Flowchart', 'Sequence', 'ER Diagram', 'Class Diagram', 'Undo / Redo'].map(
-                  (tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-xs text-[var(--text)] font-medium"
-                    >
-                      {tag}
-                    </span>
-                  )
-                )}
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* 32 ARCHITECTURE ICONS SECTION */}
-        <section id="icons" className="max-w-6xl mx-auto px-5 py-14 border-t border-[var(--border)]">
+        {/* 32 ARCHITECTURE ICONS GALLERY */}
+        <section id="icons" className="max-w-6xl mx-auto px-5 py-16 border-t border-[var(--border)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                 32 Architecture & Infrastructure Icons
               </h2>
               <p className="text-sm text-[var(--text-muted)] mt-1.5">
-                Kafka, Redis, Kubernetes, Containers, AI / LLM, Gateways, and more—built
-                for clean monochrome diagrams.
+                Kafka, Redis, Kubernetes, Containers, AI / LLM, Gateways, and more—ready
+                to drop onto your canvas.
               </p>
             </div>
 
@@ -694,7 +695,7 @@ export function LandingPage() {
                   onClick={() => setIconCategory(cat)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize transition-colors cursor-pointer ${
                     iconCategory === cat
-                      ? 'bg-[#10b981] text-zinc-950 font-semibold'
+                      ? 'bg-[#e11d48] text-white font-semibold'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
@@ -721,9 +722,9 @@ export function LandingPage() {
                   <Link
                     href="/editor"
                     title={item.description}
-                    className="group flex flex-col items-center justify-center gap-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[#10b981] transition-colors text-center"
+                    className="group flex flex-col items-center justify-center gap-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[#e11d48] transition-colors text-center"
                   >
-                    <span className="w-8 h-8 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] group-hover:border-[#10b981]/60 flex items-center justify-center text-[var(--text)] group-hover:text-[#10b981] transition-colors">
+                    <span className="w-8 h-8 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] group-hover:border-[#e11d48]/60 flex items-center justify-center text-[var(--text)] group-hover:text-[#e11d48] transition-colors">
                       <NodeIcon icon={item.id} size={17} />
                     </span>
                     <span className="text-[11px] font-medium text-[var(--text)] truncate w-full">
@@ -736,62 +737,24 @@ export function LandingPage() {
           </motion.div>
         </section>
 
-        {/* WORKFLOW SEQUENCE */}
-        <section id="workflow" className="max-w-6xl mx-auto px-5 py-14 border-t border-[var(--border)]">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[
-              {
-                step: '01',
-                title: 'Drop Shapes & Icons',
-                desc: 'Press / to open the floating palette, drag nodes onto the grid, or load one of 10 architecture templates.',
-                icon: <SquaresFour size={17} className="text-[#10b981]" weight="bold" />,
-              },
-              {
-                step: '02',
-                title: 'Connect & Auto-Layout',
-                desc: 'Press A to link nodes with two clicks, double-click labels to rename, and press L for instant Dagre hierarchy.',
-                icon: <ArrowsOutCardinal size={17} className="text-[#f59e0b]" weight="bold" />,
-              },
-              {
-                step: '03',
-                title: 'Export & Share',
-                desc: 'Grab transparent SVG or 2x PNG directly from the canvas, copy Mermaid Markdown, or share an interactive URL.',
-                icon: <Keyboard size={17} className="text-[#10b981]" weight="bold" />,
-              },
-            ].map((item) => (
-              <div
-                key={item.step}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-[var(--text-muted)]">
-                    {item.step}
-                  </span>
-                  {item.icon}
-                </div>
-                <h3 className="text-sm font-semibold">{item.title}</h3>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* CLOSING CTA */}
         <section className="max-w-6xl mx-auto px-5 py-16">
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#10b981]">
+                <Code size={14} weight="bold" />
+                <span>Flowchart · Sequence · ER · Class</span>
+              </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Ready to map your next system?
+                Ready to build your diagram?
               </h2>
               <p className="text-sm text-[var(--text-muted)]">
-                Jump straight into the visual canvas—no login, no setup, instant export.
+                Open the canvas studio—zero sign-up, instant transparent SVG/PNG export.
               </p>
             </div>
             <Link
               href="/editor"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#10b981] text-zinc-950 font-semibold text-sm hover:bg-[#059669] hover:text-white transition-colors shadow-lg shadow-[#10b981]/15 shrink-0"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e11d48] text-white font-semibold text-sm hover:bg-[#be123c] transition-colors shadow-lg shadow-[#e11d48]/20 shrink-0"
             >
               <span>Open Studio</span>
               <ArrowRight size={16} weight="bold" />
