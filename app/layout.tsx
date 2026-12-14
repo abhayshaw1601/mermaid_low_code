@@ -57,7 +57,7 @@ export default function RootLayout({
       <head>
         <ThemeScriptInject />
       </head>
-      <body className="h-full w-full overflow-hidden bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--accent)]/20">
+      <body className="min-h-full w-full overflow-x-hidden bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--accent)]/20">
         {children}
       </body>
     </html>

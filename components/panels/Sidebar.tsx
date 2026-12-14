@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import {
   Plus,
-  Sparkle,
   Cursor,
   Square,
   Circle,
@@ -21,6 +20,7 @@ import {
   Database,
   User,
   Shapes,
+  SquaresFour,
   Cube,
   MagnifyingGlass,
 } from '@phosphor-icons/react';
@@ -248,7 +248,7 @@ export function Sidebar({
         {/* Group 2: Templates Gallery */}
         <div className={groupClass}>
           <RailButton
-            icon={<Sparkle size={17} weight="regular" />}
+            icon={<SquaresFour size={17} weight="regular" />}
             label="Templates Gallery"
             shortcut="CTRLJ"
             shortcutAlign="bottom"

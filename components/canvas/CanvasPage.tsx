@@ -18,12 +18,16 @@ import { applyDagreLayout } from '@/lib/dagre';
 import { decodeGraphState } from '@/lib/share';
 import type { NodeShape, CustomNode, DiagramType, NodeIconId } from '@/types/graph';
 
-export function CanvasPage() {
+interface CanvasPageProps {
+  openTemplatesInitially?: boolean;
+}
+
+export function CanvasPage({ openTemplatesInitially = false }: CanvasPageProps) {
   const [snapToGrid, setSnapToGrid] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
+  const [templatesModalOpen, setTemplatesModalOpen] = useState(openTemplatesInitially);
   const [activeTool, setActiveTool] = useState<CanvasTool>('select');
   const [popoverTab, setPopoverTab] = useState<SidebarPopoverTab>(null);
   const [isCodeOpen, setIsCodeOpen] = useState(true);

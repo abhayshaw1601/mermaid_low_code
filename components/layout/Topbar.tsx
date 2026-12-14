@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useStore } from 'zustand';
 import {
   ArrowUUpLeft,
@@ -74,7 +75,11 @@ export function Topbar({
     <header className="h-14 border-b border-[var(--border)] bg-[var(--surface)] px-4 flex items-center justify-between select-none z-30 relative shrink-0">
       {/* Brand & Diagram Mode */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2">
+        <Link
+          href="/"
+          title="Back to Home"
+          className="flex items-center gap-2 hover:opacity-85 transition-opacity"
+        >
           <div className="w-8 h-8 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)] shadow-sm">
             <FlowArrow size={20} weight="bold" />
           </div>
@@ -91,7 +96,7 @@ export function Topbar({
               Low-Code Visual Canvas
             </p>
           </div>
-        </div>
+        </Link>
 
         <div className="h-5 w-px bg-[var(--border)] mx-1" />
 
