@@ -8,10 +8,31 @@ export type NodeShape =
   | 'entity'                                         // er
   | 'class';                                         // classDiagram
 
+export type NodeIconId =
+  | 'kafka'
+  | 'redis'
+  | 'server'
+  | 'client'
+  | 'mobile'
+  | 'browser'
+  | 'database'
+  | 'gateway'
+  | 'loadbalancer'
+  | 'queue'
+  | 'cloud'
+  | 'worker'
+  | 'auth'
+  | 'container'
+  | 'cdn'
+  | 'storage'
+  | 'webhook'
+  | 'monitor';
+
 export interface NodeData {
   label: string;
   shape: NodeShape;
   diagramType: DiagramType;
+  icon?: NodeIconId;
   color?: string;
   isEditing?: boolean;
   [key: string]: unknown;

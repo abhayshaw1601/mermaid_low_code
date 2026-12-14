@@ -16,7 +16,7 @@ import { graphToMermaid } from '@/lib/graphToMermaid';
 import { mermaidToGraph } from '@/lib/mermaidToGraph';
 import { applyDagreLayout } from '@/lib/dagre';
 import { decodeGraphState } from '@/lib/share';
-import type { NodeShape, CustomNode, DiagramType } from '@/types/graph';
+import type { NodeShape, CustomNode, DiagramType, NodeIconId } from '@/types/graph';
 
 export function CanvasPage() {
   const [snapToGrid, setSnapToGrid] = useState(false);
@@ -90,7 +90,20 @@ export function CanvasPage() {
       try {
         const parsed = mermaidToGraph(newCode);
         if (parsed) {
-          setNodes(parsed.nodes);
+          const existingById = new Map(nodes.map((n) => [n.id, n]));
+          const mergedNodes = parsed.nodes.map((parsedNode) => {
+            const prev = existingById.get(parsedNode.id);
+            if (!prev) return parsedNode;
+            return {
+              ...parsedNode,
+              data: {
+                ...parsedNode.data,
+                icon: prev.data?.icon,
+                color: prev.data?.color,
+              },
+            };
+          });
+          setNodes(mergedNodes);
           setEdges(parsed.edges);
           setParseError(null);
         } else {
@@ -104,13 +117,19 @@ export function CanvasPage() {
         syncSource.current = 'canvas';
       });
     },
-    [setNodes, setEdges]
+    [nodes, setNodes, setEdges]
   );
 
   const handleAddShape = useCallback(
-    (shape: NodeShape, label: string, shapeDiagramType?: DiagramType) => {
-      const id = `node_${Date.now().toString(36)}`;
-      const offset = (nodes.length % 6) * 35;
+    (
+      shape: NodeShape,
+      label: string,
+      shapeDiagramType?: DiagramType,
+      icon?: NodeIconId
+    ) => {
+      const id = `node_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const currentCount = useGraphStore.getState().nodes.length;
+      const offset = (currentCount % 6) * 35;
       const newNode: CustomNode = {
         id,
         type: shape,
@@ -119,14 +138,15 @@ export function CanvasPage() {
           y: 140 + offset,
         },
         data: {
-          label: `${label} ${nodes.length + 1}`,
+          label: icon ? label : `${label} ${currentCount + 1}`,
           shape,
           diagramType: shapeDiagramType || diagramType || 'flowchart',
+          icon,
         },
       };
       addNode(newNode);
     },
-    [addNode, diagramType, nodes.length]
+    [addNode, diagramType]
   );
 
   const handleAutoLayout = useCallback(() => {
@@ -251,7 +271,7 @@ export function CanvasPage() {
         e.preventDefault();
         const targetNode = nodes.find((n) => n.id === selectedNodeId);
         if (targetNode) {
-          const newId = `node_${Date.now().toString(36)}`;
+          const newId = `node_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
           addNode({
             ...targetNode,
             id: newId,

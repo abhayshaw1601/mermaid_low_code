@@ -21,18 +21,27 @@ import {
   Database,
   User,
   Shapes,
+  Cube,
+  MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { NODE_TYPES, type NodeTypeDef } from '@/lib/nodeTypes';
-import type { DiagramType, NodeShape } from '@/types/graph';
+import { NODE_ICONS } from '@/lib/nodeIcons';
+import { NodeIcon } from '@/components/canvas/nodes/NodeIcon';
+import type { DiagramType, NodeIconId, NodeShape } from '@/types/graph';
 
 export type CanvasTool = 'select' | 'connect';
-export type SidebarPopoverTab = 'shapes' | 'elements' | null;
+export type SidebarPopoverTab = 'shapes' | 'icons' | 'elements' | null;
 
 interface SidebarProps {
   activeTool: CanvasTool;
   onSelectTool: (tool: CanvasTool) => void;
-  onAddShape: (shape: NodeShape, label: string, shapeDiagramType?: DiagramType) => void;
+  onAddShape: (
+    shape: NodeShape,
+    label: string,
+    shapeDiagramType?: DiagramType,
+    icon?: NodeIconId
+  ) => void;
   onAutoLayout: () => void;
   onFitView: () => void;
   onOpenTemplates: () => void;
@@ -140,6 +149,14 @@ export function Sidebar({
   } = useGraphStore();
 
   const [hoveredShapeHint, setHoveredShapeHint] = useState<string | null>(null);
+  const [iconQuery, setIconQuery] = useState('');
+
+  const filteredIcons = NODE_ICONS.filter(
+    (item) =>
+      item.label.toLowerCase().includes(iconQuery.trim().toLowerCase()) ||
+      item.id.toLowerCase().includes(iconQuery.trim().toLowerCase()) ||
+      item.category.toLowerCase().includes(iconQuery.trim().toLowerCase())
+  );
 
   const getShapeIcon = (shape: NodeShape, size = 16) => {
     switch (shape) {
@@ -165,7 +182,12 @@ export function Sidebar({
   };
 
   const makeDragStart =
-    (shape: NodeShape, label: string, itemDiagramType: DiagramType) =>
+    (
+      shape: NodeShape,
+      label: string,
+      itemDiagramType: DiagramType,
+      icon?: NodeIconId
+    ) =>
     (event: React.DragEvent) => {
       event.dataTransfer.setData(
         'application/reactflow',
@@ -173,6 +195,7 @@ export function Sidebar({
           shape,
           label,
           diagramType: itemDiagramType,
+          icon,
         })
       );
       event.dataTransfer.effectAllowed = 'move';
@@ -357,14 +380,14 @@ export function Sidebar({
 
       {/* Floating Palette & Elements Popover */}
       {popoverTab && (
-        <div className="pointer-events-auto w-72 max-h-full rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-2 duration-150">
+        <div className="pointer-events-auto w-80 max-h-full rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-2 duration-150">
           {/* Header Tabs */}
           <div className="px-2.5 py-2 border-b border-[var(--border)] bg-[var(--surface-subtle)]/70 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 bg-[var(--surface)] p-0.5 rounded-lg border border-[var(--border)]">
+            <div className="flex items-center gap-0.5 bg-[var(--surface)] p-0.5 rounded-lg border border-[var(--border)]">
               <button
                 type="button"
                 onClick={() => onChangePopoverTab('shapes')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   popoverTab === 'shapes'
                     ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -376,8 +399,21 @@ export function Sidebar({
 
               <button
                 type="button"
+                onClick={() => onChangePopoverTab('icons')}
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  popoverTab === 'icons'
+                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                <Cube size={13} weight="bold" />
+                <span>Icons</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onChangePopoverTab('elements')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   popoverTab === 'elements'
                     ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -403,7 +439,67 @@ export function Sidebar({
 
           {/* Popover Body */}
           <div className="flex-1 overflow-y-auto p-3 space-y-4">
-            {popoverTab === 'shapes' ? (
+            {popoverTab === 'icons' ? (
+              <div className="space-y-3">
+                <div className="relative">
+                  <MagnifyingGlass
+                    size={13}
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+                  />
+                  <input
+                    type="text"
+                    value={iconQuery}
+                    onChange={(e) => setIconQuery(e.target.value)}
+                    placeholder="Search icons (kafka, redis, server...)"
+                    className="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
+
+                {filteredIcons.length === 0 ? (
+                  <div className="p-4 rounded-lg border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
+                    No matching icons
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {filteredIcons.map((item) => (
+                      <div
+                        key={item.id}
+                        draggable
+                        onDragStart={makeDragStart(
+                          item.defaultShape,
+                          item.label,
+                          'flowchart',
+                          item.id
+                        )}
+                        onClick={() =>
+                          onAddShape(
+                            item.defaultShape,
+                            item.label,
+                            'flowchart',
+                            item.id
+                          )
+                        }
+                        onMouseEnter={() => setHoveredShapeHint(item.description)}
+                        onMouseLeave={() => setHoveredShapeHint(null)}
+                        className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-colors cursor-grab active:cursor-grabbing"
+                      >
+                        <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--text)] shrink-0 transition-colors">
+                          <NodeIcon icon={item.id} size={15} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium text-[var(--text)] truncate">
+                            {item.label}
+                          </div>
+                          <div className="text-[9.5px] font-mono text-[var(--text-muted)] capitalize truncate">
+                            {item.category}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : popoverTab === 'shapes' ? (
               <>
                 <div>
                   <div className="flex items-center justify-between text-[10.5px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
@@ -561,10 +657,10 @@ export function Sidebar({
             )}
           </div>
 
-          {popoverTab === 'shapes' && (
+          {(popoverTab === 'shapes' || popoverTab === 'icons') && (
             <div className="h-9 px-3 border-t border-[var(--border)] bg-[var(--surface-subtle)]/60 flex items-center shrink-0">
               <p className="text-[11px] text-[var(--text-muted)] truncate">
-                {hoveredShapeHint || 'Drag any shape onto canvas or click + to add'}
+                {hoveredShapeHint || 'Drag onto canvas or click to add'}
               </p>
             </div>
           )}

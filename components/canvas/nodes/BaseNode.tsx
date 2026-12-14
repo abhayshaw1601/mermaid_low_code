@@ -3,7 +3,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { useGraphStore } from '@/stores/useGraphStore';
-import { PencilSimple, Trash, Copy, Palette } from '@phosphor-icons/react';
+import { PencilSimple, Trash, Copy, Palette, Cube, X } from '@phosphor-icons/react';
+import { NODE_ICONS } from '@/lib/nodeIcons';
+import { NodeIcon } from './NodeIcon';
 import type { NodeData, CustomNode } from '@/types/graph';
 
 interface BaseNodeProps extends NodeProps {
@@ -33,9 +35,11 @@ export function BaseNode({
   const { updateNodeData, removeNode, addNode, nodes } = useGraphStore();
   const [isEditing, setIsEditing] = useState(false);
   const [colorMenuOpen, setColorMenuOpen] = useState(false);
+  const [iconMenuOpen, setIconMenuOpen] = useState(false);
   const [labelValue, setLabelValue] = useState(data.label || '');
   const inputRef = useRef<HTMLInputElement>(null);
   const colorMenuRef = useRef<HTMLDivElement>(null);
+  const iconMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLabelValue(data.label || '');
@@ -60,12 +64,15 @@ export function BaseNode({
       if (colorMenuRef.current && !colorMenuRef.current.contains(e.target as Node)) {
         setColorMenuOpen(false);
       }
+      if (iconMenuRef.current && !iconMenuRef.current.contains(e.target as Node)) {
+        setIconMenuOpen(false);
+      }
     }
-    if (colorMenuOpen) {
+    if (colorMenuOpen || iconMenuOpen) {
       window.addEventListener('mousedown', handleClickOutside);
       return () => window.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [colorMenuOpen]);
+  }, [colorMenuOpen, iconMenuOpen]);
 
   const handleSave = () => {
     setIsEditing(false);
@@ -90,7 +97,7 @@ export function BaseNode({
     e.stopPropagation();
     const currentNode = nodes.find((n) => n.id === id);
     if (!currentNode) return;
-    const newId = `node_${Date.now().toString(36)}`;
+    const newId = `node_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     const duplicated: CustomNode = {
       ...currentNode,
       id: newId,
@@ -152,7 +159,9 @@ export function BaseNode({
       {/* Floating Toolbar on Hover / Selection */}
       <div
         className={`absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[var(--surface)] border border-[var(--border)] rounded-md px-1.5 py-0.5 shadow-lg z-50 transition-opacity ${
-          selected || colorMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
+          selected || colorMenuOpen || iconMenuOpen
+            ? 'opacity-100'
+            : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
         }`}
       >
         <button
@@ -166,10 +175,65 @@ export function BaseNode({
           <PencilSimple size={12} />
         </button>
 
+        <div className="relative" ref={iconMenuRef}>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setColorMenuOpen(false);
+              setIconMenuOpen(!iconMenuOpen);
+            }}
+            title="Set Node Icon"
+            className="p-1 hover:text-[var(--accent)] text-[var(--text-muted)] rounded transition-colors flex items-center"
+          >
+            <Cube size={12} />
+          </button>
+
+          {iconMenuOpen && (
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 p-1.5 w-52 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-2xl grid grid-cols-6 gap-1 z-50">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateNodeData(id, { icon: undefined });
+                  setIconMenuOpen(false);
+                }}
+                title="No Icon"
+                className={`w-7 h-7 rounded flex items-center justify-center border transition-colors cursor-pointer ${
+                  !data.icon
+                    ? 'border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--text)]'
+                    : 'border-transparent hover:bg-[var(--surface-subtle)] text-[var(--text-muted)]'
+                }`}
+              >
+                <X size={12} />
+              </button>
+              {NODE_ICONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    updateNodeData(id, { icon: item.id });
+                    setIconMenuOpen(false);
+                  }}
+                  title={item.label}
+                  className={`w-7 h-7 rounded flex items-center justify-center border transition-colors cursor-pointer ${
+                    data.icon === item.id
+                      ? 'border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--text)]'
+                      : 'border-transparent hover:bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <NodeIcon icon={item.id} size={14} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="relative" ref={colorMenuRef}>
           <button
             onClick={(e) => {
               e.stopPropagation();
+              setIconMenuOpen(false);
               setColorMenuOpen(!colorMenuOpen);
             }}
             title="Node Tint Color"

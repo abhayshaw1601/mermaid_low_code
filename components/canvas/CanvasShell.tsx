@@ -14,7 +14,7 @@ import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { useThemeStore } from '@/stores/useThemeStore';
 import { Plus, Sparkle, SquaresFour, ArrowUpRight, X } from '@phosphor-icons/react';
-import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
+import type { CustomNode, CustomEdge, NodeShape, DiagramType, NodeIconId } from '@/types/graph';
 import { nodeTypes } from './nodes';
 import { edgeTypes } from './edges';
 import { ContextMenu, type ContextMenuState } from '@/components/overlays/ContextMenu';
@@ -160,6 +160,7 @@ export function CanvasShell({
           shape: NodeShape;
           label: string;
           diagramType: DiagramType;
+          icon?: NodeIconId;
         };
 
         if (!reactFlowInstance.current) return;
@@ -179,6 +180,7 @@ export function CanvasShell({
             label: item.label,
             shape: item.shape,
             diagramType: item.diagramType || 'flowchart',
+            icon: item.icon,
           },
         };
 
