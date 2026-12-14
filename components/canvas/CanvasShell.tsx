@@ -13,7 +13,20 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { useThemeStore } from '@/stores/useThemeStore';
-import { Plus, Sparkle, SquaresFour, ArrowUpRight, X } from '@phosphor-icons/react';
+import { THEMES } from '@/lib/themes';
+import {
+  buildCanvasSvg,
+  renderSvgToPngBlob,
+  triggerFileDownload,
+} from '@/lib/canvasExport';
+import {
+  Plus,
+  Sparkle,
+  SquaresFour,
+  ArrowUpRight,
+  X,
+  DownloadSimple,
+} from '@phosphor-icons/react';
 import type { CustomNode, CustomEdge, NodeShape, DiagramType, NodeIconId } from '@/types/graph';
 import { nodeTypes } from './nodes';
 import { edgeTypes } from './edges';
@@ -50,6 +63,7 @@ export function CanvasShell({
 
   const { theme } = useThemeStore();
   const [pendingSourceId, setPendingSourceId] = useState<string | null>(null);
+  const [downloadingFormat, setDownloadingFormat] = useState<'svg' | 'png' | null>(null);
   const effectivePendingSourceId = activeTool === 'connect' ? pendingSourceId : null;
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({
     isOpen: false,
@@ -60,6 +74,38 @@ export function CanvasShell({
 
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useRef<ReactFlowInstance<CustomNode, CustomEdge> | null>(null);
+
+  const handleDownloadCanvasSvg = useCallback(() => {
+    if (nodes.length === 0) return;
+    setDownloadingFormat('svg');
+    try {
+      const tokens = THEMES[theme] || THEMES.dark;
+      const rootEl = reactFlowWrapper.current?.querySelector('.react-flow') as HTMLElement | null;
+      const { svg } = buildCanvasSvg(nodes, edges, tokens, rootEl);
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      triggerFileDownload(blob, `canvas-diagram-${Date.now()}.svg`);
+    } catch (err) {
+      console.error('Failed to export canvas SVG:', err);
+    } finally {
+      setDownloadingFormat(null);
+    }
+  }, [nodes, edges, theme]);
+
+  const handleDownloadCanvasPng = useCallback(async () => {
+    if (nodes.length === 0) return;
+    setDownloadingFormat('png');
+    try {
+      const tokens = THEMES[theme] || THEMES.dark;
+      const rootEl = reactFlowWrapper.current?.querySelector('.react-flow') as HTMLElement | null;
+      const { svg, width, height } = buildCanvasSvg(nodes, edges, tokens, rootEl);
+      const blob = await renderSvgToPngBlob(svg, width, height, 2);
+      triggerFileDownload(blob, `canvas-diagram-${Date.now()}.png`);
+    } catch (err) {
+      console.error('Failed to export canvas PNG:', err);
+    } finally {
+      setDownloadingFormat(null);
+    }
+  }, [nodes, edges, theme]);
 
   const onInit = useCallback(
     (instance: ReactFlowInstance<CustomNode, CustomEdge>) => {
@@ -263,6 +309,38 @@ export function CanvasShell({
                 className="p-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
               >
                 <X size={12} />
+              </button>
+            </div>
+          </Panel>
+        )}
+
+        {nodes.length > 0 && (
+          <Panel position="top-right" className="m-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={handleDownloadCanvasSvg}
+                disabled={downloadingFormat !== null}
+                title="Download edited canvas as SVG"
+                aria-label="Download Canvas SVG"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <DownloadSimple size={14} weight="bold" />
+                <span>{downloadingFormat === 'svg' ? '...' : 'SVG'}</span>
+              </button>
+
+              <div className="w-px h-4 bg-[var(--border)]" />
+
+              <button
+                type="button"
+                onClick={handleDownloadCanvasPng}
+                disabled={downloadingFormat !== null}
+                title="Download edited canvas as high-res PNG"
+                aria-label="Download Canvas PNG"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <DownloadSimple size={14} weight="bold" />
+                <span>{downloadingFormat === 'png' ? '...' : 'PNG'}</span>
               </button>
             </div>
           </Panel>

@@ -17,6 +17,19 @@ import {
   Folder,
   WebhooksLogo,
   Gauge,
+  Brain,
+  CirclesFour,
+  TerminalWindow,
+  Clock,
+  GitMerge,
+  MagnifyingGlass,
+  ChartBar,
+  BracketsCurly,
+  Fire,
+  Key,
+  CreditCard,
+  EnvelopeSimple,
+  BellRinging,
 } from '@phosphor-icons/react';
 import type { NodeIconId } from '@/types/graph';
 
@@ -31,6 +44,7 @@ export function NodeIcon({ icon, size = 16, className = '' }: NodeIconProps) {
     case 'kafka':
       return (
         <svg
+          data-node-icon={icon}
           width={size}
           height={size}
           viewBox="0 0 24 24"
@@ -56,6 +70,7 @@ export function NodeIcon({ icon, size = 16, className = '' }: NodeIconProps) {
     case 'redis':
       return (
         <svg
+          data-node-icon={icon}
           width={size}
           height={size}
           viewBox="0 0 24 24"
@@ -72,31 +87,10 @@ export function NodeIcon({ icon, size = 16, className = '' }: NodeIconProps) {
           <path d="M4 16.5 12 20.5 20 16.5" />
         </svg>
       );
-    case 'server':
-      return <HardDrives size={size} className={className} />;
-    case 'client':
-      return <Desktop size={size} className={className} />;
-    case 'mobile':
-      return <DeviceMobile size={size} className={className} />;
-    case 'browser':
-      return <Browser size={size} className={className} />;
-    case 'database':
-      return <Database size={size} className={className} />;
-    case 'gateway':
-      return <PlugsConnected size={size} className={className} />;
-    case 'loadbalancer':
-      return <ArrowsSplit size={size} className={className} />;
-    case 'queue':
-      return <Queue size={size} className={className} />;
-    case 'cloud':
-      return <Cloud size={size} className={className} />;
-    case 'worker':
-      return <Lightning size={size} className={className} />;
-    case 'auth':
-      return <ShieldCheck size={size} className={className} />;
     case 'container':
       return (
         <svg
+          data-node-icon={icon}
           width={size}
           height={size}
           viewBox="0 0 24 24"
@@ -114,13 +108,86 @@ export function NodeIcon({ icon, size = 16, className = '' }: NodeIconProps) {
           <line x1="16.5" y1="9.25" x2="16.5" y2="14.75" />
         </svg>
       );
+    case 'kubernetes':
+      return (
+        <svg
+          data-node-icon={icon}
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="6.5" />
+          <circle cx="12" cy="12" r="2" />
+          <line x1="12" y1="3" x2="12" y2="10" />
+          <line x1="19" y1="7" x2="13.7" y2="11" />
+          <line x1="19" y1="17" x2="13.7" y2="13" />
+          <line x1="12" y1="21" x2="12" y2="14" />
+          <line x1="5" y1="17" x2="10.3" y2="13" />
+          <line x1="5" y1="7" x2="10.3" y2="11" />
+        </svg>
+      );
+    case 'server':
+      return <HardDrives data-node-icon={icon} size={size} className={className} />;
+    case 'client':
+      return <Desktop data-node-icon={icon} size={size} className={className} />;
+    case 'mobile':
+      return <DeviceMobile data-node-icon={icon} size={size} className={className} />;
+    case 'browser':
+      return <Browser data-node-icon={icon} size={size} className={className} />;
+    case 'database':
+      return <Database data-node-icon={icon} size={size} className={className} />;
+    case 'gateway':
+      return <PlugsConnected data-node-icon={icon} size={size} className={className} />;
+    case 'loadbalancer':
+      return <ArrowsSplit data-node-icon={icon} size={size} className={className} />;
+    case 'queue':
+      return <Queue data-node-icon={icon} size={size} className={className} />;
+    case 'cloud':
+      return <Cloud data-node-icon={icon} size={size} className={className} />;
+    case 'worker':
+      return <Lightning data-node-icon={icon} size={size} className={className} />;
+    case 'auth':
+      return <ShieldCheck data-node-icon={icon} size={size} className={className} />;
     case 'cdn':
-      return <Globe size={size} className={className} />;
+      return <Globe data-node-icon={icon} size={size} className={className} />;
     case 'storage':
-      return <Folder size={size} className={className} />;
+      return <Folder data-node-icon={icon} size={size} className={className} />;
     case 'webhook':
-      return <WebhooksLogo size={size} className={className} />;
+      return <WebhooksLogo data-node-icon={icon} size={size} className={className} />;
     case 'monitor':
-      return <Gauge size={size} className={className} />;
+      return <Gauge data-node-icon={icon} size={size} className={className} />;
+    case 'ai':
+      return <Brain data-node-icon={icon} size={size} className={className} />;
+    case 'microservice':
+      return <CirclesFour data-node-icon={icon} size={size} className={className} />;
+    case 'logs':
+      return <TerminalWindow data-node-icon={icon} size={size} className={className} />;
+    case 'scheduler':
+      return <Clock data-node-icon={icon} size={size} className={className} />;
+    case 'cicd':
+      return <GitMerge data-node-icon={icon} size={size} className={className} />;
+    case 'search':
+      return <MagnifyingGlass data-node-icon={icon} size={size} className={className} />;
+    case 'analytics':
+      return <ChartBar data-node-icon={icon} size={size} className={className} />;
+    case 'api':
+      return <BracketsCurly data-node-icon={icon} size={size} className={className} />;
+    case 'firewall':
+      return <Fire data-node-icon={icon} size={size} className={className} />;
+    case 'secrets':
+      return <Key data-node-icon={icon} size={size} className={className} />;
+    case 'payment':
+      return <CreditCard data-node-icon={icon} size={size} className={className} />;
+    case 'email':
+      return <EnvelopeSimple data-node-icon={icon} size={size} className={className} />;
+    case 'notification':
+      return <BellRinging data-node-icon={icon} size={size} className={className} />;
   }
 }

@@ -26,7 +26,21 @@ export type NodeIconId =
   | 'cdn'
   | 'storage'
   | 'webhook'
-  | 'monitor';
+  | 'monitor'
+  | 'ai'
+  | 'kubernetes'
+  | 'microservice'
+  | 'api'
+  | 'search'
+  | 'analytics'
+  | 'logs'
+  | 'scheduler'
+  | 'cicd'
+  | 'firewall'
+  | 'secrets'
+  | 'email'
+  | 'notification'
+  | 'payment';
 
 export interface NodeData {
   label: string;

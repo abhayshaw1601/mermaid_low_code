@@ -189,7 +189,7 @@ export function BaseNode({
           </button>
 
           {iconMenuOpen && (
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 p-1.5 w-52 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-2xl grid grid-cols-6 gap-1 z-50">
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 p-1.5 w-56 max-h-48 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-2xl grid grid-cols-6 gap-1 z-50">
               <button
                 type="button"
                 onClick={(e) => {
