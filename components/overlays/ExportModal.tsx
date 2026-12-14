@@ -170,7 +170,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
         {/* Header */}
         <div className="p-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface-subtle)]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#10b981]/10 border border-[#10b981]/25 flex items-center justify-center text-[#10b981]">
+            <div className="w-8 h-8 rounded-lg bg-[var(--editor-accent-soft)] border border-[var(--editor-accent)]/25 flex items-center justify-center text-[var(--editor-accent)]">
               <DownloadSimple size={18} weight="bold" />
             </div>
             <div>
@@ -221,10 +221,10 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
           <button
             onClick={handleDownloadPng}
             disabled={exporting === 'png'}
-            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#e11d48] text-left transition-all group cursor-pointer"
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--editor-accent)] text-left transition-all group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[#e11d48] flex items-center justify-center text-[#e11d48] transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--editor-accent)] flex items-center justify-center text-[var(--editor-accent)] transition-colors">
                 <ImageIcon size={18} weight="bold" />
               </div>
               <div>
@@ -236,7 +236,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                 </div>
               </div>
             </div>
-            <span className="text-xs font-mono text-[#e11d48] font-semibold">
+            <span className="text-xs font-mono text-[var(--editor-accent)] font-semibold">
               {exporting === 'png' ? 'Rendering...' : 'Save'}
             </span>
           </button>

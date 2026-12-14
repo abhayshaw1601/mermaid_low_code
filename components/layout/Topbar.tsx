@@ -89,9 +89,9 @@ export function Topbar({
         <div className="relative" ref={diagramMenuRef}>
           <button
             onClick={() => setDiagramDropdownOpen(!diagramDropdownOpen)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-[var(--surface-subtle)] hover:border-[#e11d48]/50 border border-[var(--border)] text-[var(--text)] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-[var(--surface-subtle)] hover:border-[var(--editor-accent)]/60 border border-[var(--border)] text-[var(--text)] transition-colors cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e11d48]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--editor-accent)]" />
             <span className="font-medium">{diagramLabels[diagramType]}</span>
             <CaretDown size={12} className="text-[var(--text-muted)]" />
           </button>
@@ -107,7 +107,7 @@ export function Topbar({
                   }}
                   className={`flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg text-left transition-colors cursor-pointer ${
                     diagramType === type
-                      ? 'bg-[#e11d48]/10 text-[#e11d48] font-medium'
+                      ? 'bg-[var(--editor-accent-soft)] text-[var(--editor-accent)] font-medium'
                       : 'text-[var(--text)] hover:bg-[var(--surface-subtle)]'
                   }`}
                 >
@@ -157,7 +157,7 @@ export function Topbar({
           title="Toggle Grid Snap (G)"
           className={`px-2 py-1 rounded text-xs flex items-center gap-1 border transition-colors cursor-pointer ${
             snapToGrid
-              ? 'bg-[#e11d48]/10 border-[#e11d48]/50 text-[#e11d48] font-medium shadow-xs'
+              ? 'bg-[var(--editor-accent-soft)] border-[var(--editor-accent)]/50 text-[var(--editor-accent)] font-medium shadow-xs'
               : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)]'
           }`}
         >
@@ -172,7 +172,7 @@ export function Topbar({
             }
           }}
           title="Clear Canvas"
-          className="p-1.5 rounded text-xs text-[var(--text-muted)] hover:text-[#e11d48] hover:bg-[var(--border)] transition-colors cursor-pointer"
+          className="p-1.5 rounded text-xs text-[var(--text-muted)] hover:text-red-400 hover:bg-[var(--border)] transition-colors cursor-pointer"
         >
           <Trash size={16} />
         </button>
@@ -184,9 +184,9 @@ export function Topbar({
         <button
           onClick={onOpenExportModal}
           title="Export SVG, PNG, Source"
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#10b981] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--editor-accent)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
         >
-          <DownloadSimple size={14} className="text-[#10b981]" weight="bold" />
+          <DownloadSimple size={14} className="text-[var(--editor-accent)]" weight="bold" />
           <span className="hidden lg:inline">Export</span>
         </button>
 
@@ -194,7 +194,7 @@ export function Topbar({
         <button
           onClick={onOpenShareModal}
           title="Share Interactive Link"
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#e11d48] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--editor-accent)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
         >
           <ShareNetwork size={14} />
           <span className="hidden lg:inline">Share</span>
@@ -208,7 +208,7 @@ export function Topbar({
           title="Toggle Mermaid SVG Preview Panel"
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
             isPreviewOpen
-              ? 'bg-[#e11d48]/10 border-[#e11d48]/60 text-[#e11d48] shadow-xs'
+              ? 'bg-[var(--editor-accent-soft)] border-[var(--editor-accent)]/55 text-[var(--editor-accent)] shadow-xs'
               : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
           }`}
         >
@@ -222,7 +222,7 @@ export function Topbar({
           title="Toggle Mermaid Code Panel"
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
             isCodeOpen
-              ? 'bg-[#e11d48]/10 border-[#e11d48]/60 text-[#e11d48] shadow-xs'
+              ? 'bg-[var(--editor-accent-soft)] border-[var(--editor-accent)]/55 text-[var(--editor-accent)] shadow-xs'
               : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
           }`}
         >
@@ -238,7 +238,7 @@ export function Topbar({
         <button
           onClick={onOpenShortcutsModal}
           title="Keyboard Shortcuts (?)"
-          className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#e11d48] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--editor-accent)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
         >
           <Question size={15} />
         </button>

@@ -78,7 +78,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
               />
               <button
                 onClick={handleCopyLink}
-                className="px-3 py-1.5 rounded-lg bg-[#e11d48] text-white font-medium text-xs hover:bg-[#be123c] transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[var(--editor-accent-solid)] text-white font-medium text-xs hover:bg-[var(--editor-accent-hover)] transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 {copiedLink ? (
                   <>

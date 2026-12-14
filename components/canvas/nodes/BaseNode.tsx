@@ -122,7 +122,7 @@ export function BaseNode({
       }}
       className={`group relative min-w-[100px] transition-all duration-150 ${
         selected && !isTransparentShape
-          ? '!border-[#e11d48] ring-2 ring-[#e11d48]/45 shadow-lg'
+          ? '!border-[var(--editor-accent)] ring-2 ring-[var(--editor-accent)]/35 shadow-lg'
           : ''
       } ${className}`}
       style={{
@@ -134,25 +134,25 @@ export function BaseNode({
         type="target"
         position={Position.Top}
         id="top"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--edge)] group-hover:!bg-[var(--editor-accent)] hover:!scale-125 !transition-all"
       />
       <Handle
         type="source"
         position={Position.Right}
         id="right"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--edge)] group-hover:!bg-[var(--editor-accent)] hover:!scale-125 !transition-all"
       />
       <Handle
         type="source"
         position={Position.Bottom}
         id="bottom"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--edge)] group-hover:!bg-[var(--editor-accent)] hover:!scale-125 !transition-all"
       />
       <Handle
         type="target"
         position={Position.Left}
         id="left"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--edge)] group-hover:!bg-[var(--editor-accent)] hover:!scale-125 !transition-all"
       />
 
       {/* Floating Toolbar on Hover / Selection */}

@@ -47,7 +47,7 @@ export function TemplatesModal({ isOpen, onClose }: TemplatesModalProps) {
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface-subtle)] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#10b981]/10 border border-[#10b981]/25 flex items-center justify-center text-[#10b981] shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-[var(--editor-accent-soft)] border border-[var(--editor-accent)]/25 flex items-center justify-center text-[var(--editor-accent)] shadow-sm">
               <SquaresFour size={20} weight="bold" />
             </div>
             <div>
@@ -55,7 +55,7 @@ export function TemplatesModal({ isOpen, onClose }: TemplatesModalProps) {
                 <h2 className="text-base font-semibold text-[var(--text)]">
                   Diagram Templates Gallery
                 </h2>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-[#e11d48]/30 bg-[#e11d48]/10 text-[#e11d48] font-semibold">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-[var(--editor-accent)]/30 bg-[var(--editor-accent-soft)] text-[var(--editor-accent)] font-semibold">
                   10 Starter Presets
                 </span>
               </div>
@@ -98,7 +98,7 @@ export function TemplatesModal({ isOpen, onClose }: TemplatesModalProps) {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2.5 py-1 text-xs rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#e11d48] text-white font-medium shadow-xs'
+                    ? 'bg-[var(--editor-accent-solid)] text-white font-medium shadow-xs'
                     : 'bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)] border border-[var(--border)]'
                 }`}
               >

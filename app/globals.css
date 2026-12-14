@@ -11,6 +11,10 @@
   --text-muted: #71717a;
   --border: #27272a;
   --edge: #52525b;
+  --editor-accent: #10b981;
+  --editor-accent-solid: #059669;
+  --editor-accent-hover: #047857;
+  --editor-accent-soft: rgba(16, 185, 129, 0.12);
   --landing-veil-center: rgba(9, 9, 11, 0.48);
   --landing-veil-mid: rgba(9, 9, 11, 0.2);
   --landing-dot-opacity: 0.45;
@@ -27,6 +31,10 @@
   --text-muted: #71717a;
   --border: #e4e4e7;
   --edge: #a1a1aa;
+  --editor-accent: #059669;
+  --editor-accent-solid: #059669;
+  --editor-accent-hover: #047857;
+  --editor-accent-soft: rgba(5, 150, 105, 0.1);
   --landing-veil-center: rgba(250, 250, 250, 0.14);
   --landing-veil-mid: rgba(250, 250, 250, 0.03);
   --landing-dot-opacity: 0.72;

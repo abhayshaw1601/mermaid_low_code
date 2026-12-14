@@ -12,9 +12,9 @@ export function EntityNode(props: NodeProps) {
     <BaseNode
       {...props}
       data={data}
-      className="rounded-xl border border-[var(--border)] shadow-lg hover:border-[#e11d48] overflow-hidden min-w-[160px]"
+      className="rounded-xl border border-[var(--border)] shadow-lg hover:border-[var(--editor-accent)] overflow-hidden min-w-[160px]"
     >
-      <div className="bg-[#e11d48] px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-white">
+      <div className="bg-[var(--editor-accent-solid)] px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-white">
         <Database size={13} weight="bold" />
         <span className="font-mono tracking-wide">{data.label || 'ENTITY'}</span>
       </div>
@@ -23,7 +23,7 @@ export function EntityNode(props: NodeProps) {
           <span className="text-[var(--text)] font-medium">id</span>
           <span className="flex items-center gap-1 text-[10px]">
             <span>int</span>
-            <span className="px-1 rounded bg-[#e11d48]/15 text-[#e11d48] font-bold">
+            <span className="px-1 rounded bg-[var(--editor-accent-soft)] text-[var(--editor-accent)] font-bold">
               PK
             </span>
           </span>

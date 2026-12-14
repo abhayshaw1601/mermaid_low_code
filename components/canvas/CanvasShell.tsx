@@ -292,7 +292,7 @@ export function CanvasShell({
         />
 
         <MiniMap
-          nodeColor={() => '#e11d48'}
+          nodeColor={() => 'var(--edge)'}
           maskColor={theme === 'light' ? 'rgba(0, 0, 0, 0.08)' : 'rgba(0, 0, 0, 0.6)'}
           className="m-4 !border !border-[var(--border)] !bg-[var(--surface)] rounded-lg shadow-xl"
           zoomable
@@ -301,8 +301,8 @@ export function CanvasShell({
 
         {activeTool === 'connect' && (
           <Panel position="top-center" className="mt-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#e11d48]/60 bg-[var(--surface)]/95 backdrop-blur-md text-xs text-[var(--text)] shadow-lg">
-              <ArrowUpRight size={14} className="text-[#e11d48]" weight="bold" />
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--editor-accent)]/60 bg-[var(--surface)]/95 backdrop-blur-md text-xs text-[var(--text)] shadow-lg">
+              <ArrowUpRight size={14} className="text-[var(--editor-accent)]" weight="bold" />
               <span>
                 {effectivePendingSourceId
                   ? 'Source selected — click target node to connect'
@@ -329,7 +329,7 @@ export function CanvasShell({
                 disabled={downloadingFormat !== null}
                 title="Download edited canvas as SVG"
                 aria-label="Download Canvas SVG"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[#10b981] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--editor-accent)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <DownloadSimple size={14} weight="bold" />
                 <span>{downloadingFormat === 'svg' ? '...' : 'SVG'}</span>
@@ -343,7 +343,7 @@ export function CanvasShell({
                 disabled={downloadingFormat !== null}
                 title="Download edited canvas as high-res PNG"
                 aria-label="Download Canvas PNG"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[#e11d48] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--editor-accent)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <DownloadSimple size={14} weight="bold" />
                 <span>{downloadingFormat === 'png' ? '...' : 'PNG'}</span>
@@ -356,7 +356,7 @@ export function CanvasShell({
         {nodes.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="pointer-events-auto p-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md max-w-sm text-center shadow-2xl space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#e11d48]/10 border border-[#e11d48]/25 mx-auto flex items-center justify-center text-[#e11d48]">
+              <div className="w-10 h-10 rounded-xl bg-[var(--editor-accent-soft)] border border-[var(--editor-accent)]/25 mx-auto flex items-center justify-center text-[var(--editor-accent)]">
                 <Sparkle size={20} weight="duotone" />
               </div>
               <h3 className="text-sm font-semibold text-[var(--text)]">
@@ -368,14 +368,14 @@ export function CanvasShell({
               <div className="flex items-center gap-2">
                 <button
                   onClick={onOpenTemplates}
-                  className="flex-1 py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] font-semibold text-xs hover:border-[#10b981] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] font-semibold text-xs hover:border-[var(--editor-accent)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <SquaresFour size={14} className="text-[#10b981]" weight="bold" />
+                  <SquaresFour size={14} className="text-[var(--editor-accent)]" weight="bold" />
                   <span>Templates</span>
                 </button>
                 <button
                   onClick={onAddQuickNode}
-                  className="flex-1 py-2 px-3 rounded-lg bg-[#e11d48] text-white font-semibold text-xs hover:bg-[#be123c] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-[#e11d48]/25"
+                  className="flex-1 py-2 px-3 rounded-lg bg-[var(--editor-accent-solid)] text-white font-semibold text-xs hover:bg-[var(--editor-accent-hover)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <Plus size={14} weight="bold" />
                   <span>Add Node</span>
