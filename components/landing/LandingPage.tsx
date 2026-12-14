@@ -10,9 +10,7 @@ import {
   useMotionValueEvent,
 } from 'motion/react';
 import {
-  FlowArrow,
   ArrowRight,
-  ArrowDown,
   SquaresFour,
   DownloadSimple,
   Check,
@@ -20,10 +18,13 @@ import {
   Code,
   GridFour,
   ShareNetwork,
+  CaretDown,
+  MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { NodeIcon } from '@/components/canvas/nodes/NodeIcon';
 import { NODE_ICONS } from '@/lib/nodeIcons';
+import { DIAGRAM_TEMPLATES } from '@/lib/templates';
 
 const SCHEMA_LINES = [
   { num: 1, text: 'erDiagram', accent: 'rose' },
@@ -38,6 +39,21 @@ const SCHEMA_LINES = [
 
 export function LandingPage() {
   const pageRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<'diagrams' | 'templates' | 'icons' | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const matchedTemplates = trimmedQuery
+    ? DIAGRAM_TEMPLATES.filter((t) =>
+        `${t.title} ${t.category} ${t.diagramType}`.toLowerCase().includes(trimmedQuery)
+      ).slice(0, 3)
+    : [];
+  const matchedIcons = trimmedQuery
+    ? NODE_ICONS.filter((i) =>
+        `${i.label} ${i.description}`.toLowerCase().includes(trimmedQuery)
+      ).slice(0, 4)
+    : [];
 
   const { scrollYProgress } = useScroll({
     target: pageRef,
@@ -52,7 +68,7 @@ export function LandingPage() {
 
   // Background diagram scroll-driven assembly across page scroll
   const stageScale = useTransform(smoothProgress, [0, 0.55, 1], [0.96, 1.02, 1]);
-  const stageOpacity = useTransform(smoothProgress, [0, 0.2, 0.8, 1], [0.42, 0.65, 0.58, 0.45]);
+  const stageOpacity = useTransform(smoothProgress, [0, 0.2, 0.8, 1], [0.54, 0.74, 0.68, 0.54]);
 
   // Hazy color wash drift
   const roseBlobY = useTransform(smoothProgress, [0, 1], ['-6%', '14%']);
@@ -100,12 +116,13 @@ export function LandingPage() {
       {/* FIXED HAZY SCROLL-ANIMATED WORKFLOW BACKGROUND */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 top-16 z-0 overflow-hidden flex items-center justify-center"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden flex items-center justify-center"
       >
         {/* Drafting Dot Grid */}
         <div
-          className="absolute inset-0 opacity-45"
+          className="absolute inset-0"
           style={{
+            opacity: 'var(--landing-dot-opacity)',
             backgroundImage:
               'radial-gradient(var(--border) 1.2px, transparent 1.2px)',
             backgroundSize: '24px 24px',
@@ -115,18 +132,18 @@ export function LandingPage() {
         {/* Hazy Warm Color Washes (Crimson / Emerald / Amber) */}
         <motion.div
           style={{ y: roseBlobY }}
-          className="absolute -top-24 -left-24 w-[580px] h-[580px] rounded-full bg-[#e11d48]/16 blur-[130px]"
+          className="absolute -top-24 -left-24 w-[580px] h-[580px] rounded-full bg-[#e11d48]/14 blur-[130px]"
         />
         <motion.div
           style={{ y: emeraldBlobY }}
-          className="absolute -bottom-24 -right-20 w-[620px] h-[620px] rounded-full bg-[#10b981]/14 blur-[130px]"
+          className="absolute -bottom-24 -right-20 w-[620px] h-[620px] rounded-full bg-[#10b981]/12 blur-[130px]"
         />
-        <div className="absolute bottom-10 left-1/4 w-[460px] h-[460px] rounded-full bg-[#f59e0b]/10 blur-[140px]" />
+        <div className="absolute bottom-10 left-1/4 w-[460px] h-[460px] rounded-full bg-[#f59e0b]/9 blur-[140px]" />
 
         {/* Full-Background Scroll-Built Workflow Canvas */}
         <motion.div
           style={{ scale: stageScale, opacity: stageOpacity }}
-          className="relative w-full max-w-5xl mx-auto px-4 aspect-[760/560] blur-[0.4px]"
+          className="relative w-full max-w-5xl mx-auto mt-64 px-4 aspect-[760/560]"
         >
           {/* SVG Connectors Overlay */}
           <svg
@@ -454,48 +471,268 @@ export function LandingPage() {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--bg) 52%, transparent) 0%, color-mix(in srgb, var(--bg) 22%, transparent) 62%, transparent 100%)',
+              'radial-gradient(circle at 50% 42%, var(--landing-veil-center) 0%, var(--landing-veil-mid) 58%, transparent 100%)',
           }}
         />
       </div>
 
-      {/* Sticky Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[#e11d48] shadow-xs">
-              <FlowArrow size={19} weight="bold" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm tracking-tight">
+      {/* Full-Width Studio Navbar */}
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--bg)]/88 backdrop-blur-md">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          {/* Left: Geometric Multi-Tone Mark + Brand + Inline Menu */}
+          <div className="flex items-center gap-6 min-w-0">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <svg
+                width="20"
+                height="24"
+                viewBox="0 0 20 24"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <rect x="2" y="1" width="7.5" height="7" rx="3.5" fill="#e11d48" />
+                <rect x="10.5" y="1" width="7.5" height="7" rx="3.5" fill="#fb7185" />
+                <rect x="2" y="8.5" width="7.5" height="7" rx="3.5" fill="#f59e0b" />
+                <circle cx="14.25" cy="12" r="3.5" fill="#10b981" />
+                <path
+                  d="M2 19.5C2 17.567 3.567 16 5.5 16H9.5V19.5C9.5 21.433 7.933 23 6 23C3.791 23 2 21.433 2 19.5Z"
+                  fill="#e11d48"
+                />
+              </svg>
+              <span className="font-semibold text-[15px] tracking-tight text-[var(--text)] whitespace-nowrap">
                 Mermaid Studio
               </span>
-              <span className="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-                v1.0
-              </span>
-            </div>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--text-muted)]">
-            <a href="#icons" className="hover:text-[var(--text)] transition-colors">
-              Icons
-            </a>
-            <a href="#features" className="hover:text-[var(--text)] transition-colors">
-              Features
-            </a>
-            <Link href="/editor?templates=1" className="hover:text-[var(--text)] transition-colors">
-              Templates
             </Link>
-          </nav>
 
-          <div className="flex items-center gap-2.5">
+            <nav
+              onMouseLeave={() => setOpenMenu(null)}
+              className="hidden lg:flex items-center gap-5 text-[13px] font-medium text-[var(--text)]/80"
+            >
+              <Link
+                href="/editor"
+                className="hover:text-[var(--text)] transition-colors whitespace-nowrap py-2"
+              >
+                Canvas
+              </Link>
+
+              {/* Diagrams Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenMenu('diagrams')}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenu(openMenu === 'diagrams' ? null : 'diagrams')
+                  }
+                  className="inline-flex items-center gap-1 py-2 hover:text-[var(--text)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Diagrams</span>
+                  <CaretDown size={11} weight="bold" className="opacity-70" />
+                </button>
+                {openMenu === 'diagrams' && (
+                  <div className="absolute left-0 top-full pt-1 w-56">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl p-1.5 space-y-0.5">
+                      {[
+                        { label: 'Flowchart', desc: 'Process & system flows' },
+                        { label: 'Sequence Diagram', desc: 'Service lifelines & calls' },
+                        { label: 'ER Schema', desc: 'Tables, PK/FK & crow’s-foot' },
+                        { label: 'Class Diagram', desc: 'Entities & relationships' },
+                      ].map((mode) => (
+                        <Link
+                          key={mode.label}
+                          href="/editor"
+                          onClick={() => setOpenMenu(null)}
+                          className="block px-3 py-2 rounded-lg hover:bg-[var(--surface-subtle)] transition-colors"
+                        >
+                          <div className="text-xs font-semibold text-[var(--text)]">
+                            {mode.label}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)]">
+                            {mode.desc}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Templates Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenMenu('templates')}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenu(openMenu === 'templates' ? null : 'templates')
+                  }
+                  className="inline-flex items-center gap-1 py-2 hover:text-[var(--text)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Templates</span>
+                  <CaretDown size={11} weight="bold" className="opacity-70" />
+                </button>
+                {openMenu === 'templates' && (
+                  <div className="absolute left-0 top-full pt-1 w-64">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl p-1.5 space-y-0.5">
+                      {DIAGRAM_TEMPLATES.slice(0, 4).map((tpl) => (
+                        <Link
+                          key={tpl.id}
+                          href="/editor?templates=1"
+                          onClick={() => setOpenMenu(null)}
+                          className="block px-3 py-2 rounded-lg hover:bg-[var(--surface-subtle)] transition-colors"
+                        >
+                          <div className="text-xs font-semibold text-[var(--text)] truncate">
+                            {tpl.title}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)]">
+                            {tpl.category}
+                          </div>
+                        </Link>
+                      ))}
+                      <Link
+                        href="/editor?templates=1"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex items-center justify-between px-3 py-2 mt-1 border-t border-[var(--border)] text-xs font-semibold text-[#e11d48] hover:bg-[var(--surface-subtle)] rounded-lg transition-colors"
+                      >
+                        <span>Browse all 10 templates</span>
+                        <ArrowRight size={12} weight="bold" />
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Infra Icons + New Pill Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenMenu('icons')}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenu(openMenu === 'icons' ? null : 'icons')
+                  }
+                  className="inline-flex items-center gap-1.5 py-2 hover:text-[var(--text)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Icons</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#10b981] text-white text-[10px] font-semibold leading-none">
+                    New
+                  </span>
+                  <CaretDown size={11} weight="bold" className="opacity-70" />
+                </button>
+                {openMenu === 'icons' && (
+                  <div className="absolute left-0 top-full pt-1 w-60">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl p-2 space-y-1">
+                      <div className="grid grid-cols-2 gap-1">
+                        {NODE_ICONS.filter((n) =>
+                          ['kafka', 'redis', 'kubernetes', 'ai', 'database', 'cloud'].includes(
+                            n.id
+                          )
+                        ).map((ic) => (
+                          <Link
+                            key={ic.id}
+                            href="/editor"
+                            onClick={() => setOpenMenu(null)}
+                            className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[var(--surface-subtle)] text-xs text-[var(--text)] transition-colors"
+                          >
+                            <NodeIcon icon={ic.id} size={13} />
+                            <span className="truncate">{ic.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+                      <a
+                        href="#icons"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex items-center justify-between px-2.5 py-1.5 border-t border-[var(--border)] text-xs font-semibold text-[#10b981] hover:bg-[var(--surface-subtle)] rounded-lg transition-colors"
+                      >
+                        <span>View all 32 icons</span>
+                        <ArrowRight size={12} weight="bold" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <a
+                href="#features"
+                className="hover:text-[var(--text)] transition-colors whitespace-nowrap py-2"
+              >
+                Features
+              </a>
+
+              <a
+                href="#features"
+                className="hover:text-[var(--text)] transition-colors whitespace-nowrap py-2"
+              >
+                Exports
+              </a>
+            </nav>
+          </div>
+
+          {/* Right: Pill Search + Theme Toggle + Outlined Studio Button */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="relative hidden md:block">
+              <MagnifyingGlass
+                size={14}
+                weight="bold"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
+                placeholder="Search"
+                aria-label="Search templates and icons"
+                className="w-44 xl:w-56 h-8.5 pl-8 pr-3 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)]/70 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#e11d48]/60 transition-colors"
+              />
+
+              {searchFocused && trimmedQuery.length > 0 && (
+                <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl p-1.5 space-y-1 z-50">
+                  {matchedTemplates.map((tpl) => (
+                    <Link
+                      key={tpl.id}
+                      href="/editor?templates=1"
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--surface-subtle)] text-xs text-[var(--text)]"
+                    >
+                      <span className="truncate font-medium">{tpl.title}</span>
+                      <span className="text-[10px] text-[var(--text-muted)] ml-2 shrink-0">
+                        Template
+                      </span>
+                    </Link>
+                  ))}
+                  {matchedIcons.map((ic) => (
+                    <Link
+                      key={ic.id}
+                      href="/editor"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--surface-subtle)] text-xs text-[var(--text)]"
+                    >
+                      <NodeIcon icon={ic.id} size={13} />
+                      <span className="truncate font-medium">{ic.label}</span>
+                      <span className="ml-auto text-[10px] text-[var(--text-muted)]">
+                        Icon
+                      </span>
+                    </Link>
+                  ))}
+                  {matchedTemplates.length === 0 && matchedIcons.length === 0 && (
+                    <div className="px-2.5 py-2 text-[11px] text-[var(--text-muted)]">
+                      No templates or icons match &ldquo;{searchQuery}&rdquo;
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <ThemeSwitcher />
+
             <Link
               href="/editor"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e11d48] text-white font-semibold text-xs hover:bg-[#be123c] transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg border border-[var(--text)]/25 bg-[var(--surface)] text-[var(--text)] hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] font-semibold text-xs transition-all whitespace-nowrap"
             >
               <span>Open Studio</span>
-              <ArrowRight size={14} weight="bold" />
             </Link>
           </div>
         </div>
@@ -503,24 +740,26 @@ export function LandingPage() {
 
       <main className="relative z-10">
         {/* HERO OVER HAZY BACKGROUND */}
-        <section className="max-w-4xl mx-auto px-5 min-h-[78vh] flex flex-col items-center justify-center text-center space-y-6 py-16">
+        <section className="max-w-5xl mx-auto px-5 min-h-[calc(100svh-3.5rem)] py-12 flex flex-col items-center justify-center text-center space-y-5">
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="text-4xl sm:text-6xl font-bold tracking-[-0.04em] leading-[1.05]"
+            className="text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-[-0.04em] leading-[1.06]"
           >
-            Draw architecture visually. Ship clean Mermaid.
+            <span className="block">Draw architecture visually.</span>
+            <span className="block">
+              Ship clean <span className="text-[#e11d48]">Mermaid.</span>
+            </span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.06 }}
-            className="text-sm sm:text-base text-[var(--text-muted)] max-w-xl leading-relaxed"
+            className="text-sm sm:text-[15px] text-[var(--text)]/75 max-w-lg leading-relaxed"
           >
-            Drag shapes and 32 infrastructure icons onto a live canvas, auto-layout
-            with Dagre, and export transparent SVG or 2x PNG.
+            Canvas &amp; Mermaid code in sync · Dagre layout · Transparent SVG &amp; PNG.
           </motion.p>
 
           <motion.div
@@ -545,15 +784,10 @@ export function LandingPage() {
               <span>Browse 10 Templates</span>
             </Link>
           </motion.div>
-
-          <div className="pt-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            <ArrowDown size={14} className="animate-bounce text-[#e11d48]" />
-            <span>Scroll to explore</span>
-          </div>
         </section>
 
         {/* DUAL-TRACK ICON MARQUEE (No Heavy Header) */}
-        <section id="icons" className="relative py-8">
+        <section id="icons" className="relative py-12 sm:py-16">
           <div className="max-w-6xl mx-auto px-5">
             <div className="space-y-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)] py-1">
               {/* Track 1 */}
@@ -598,7 +832,7 @@ export function LandingPage() {
         </section>
 
         {/* GLASSMORPHIC FEATURE CARDS */}
-        <section id="features" className="relative max-w-6xl mx-auto px-5 py-16">
+        <section id="features" className="relative max-w-6xl mx-auto px-5 pt-16 pb-20 sm:pt-24 sm:pb-24">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
               {
@@ -642,6 +876,44 @@ export function LandingPage() {
               </motion.div>
             ))}
           </div>
+        </section>
+
+        {/* STYLED SIGNATURE SIGN-OFF AFTER SCROLL */}
+        <section className="relative max-w-4xl mx-auto px-5 pt-4 pb-16 flex flex-col items-center text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.45 }}
+            className="inline-flex flex-col items-center gap-2"
+          >
+            <svg
+              width="128"
+              height="34"
+              viewBox="0 0 128 34"
+              fill="none"
+              aria-hidden="true"
+              className="text-[#e11d48]"
+            >
+              <motion.path
+                d="M 6 24 C 16 10, 22 26, 30 16 C 36 8, 40 24, 48 18 C 56 12, 62 22, 74 15 C 84 9, 92 20, 104 14 C 110 11, 117 15, 122 12"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0, opacity: 0.2 }}
+                whileInView={{ pathLength: 1, opacity: 0.9 }}
+                viewport={{ once: true, amount: 0.6 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </svg>
+            <p className="text-xs italic tracking-wide text-[var(--text-muted)] font-serif">
+              sketch fast, ship clean —{' '}
+              <span className="not-italic font-mono text-[11px] text-[var(--text)]">
+                mermaid studio
+              </span>
+            </p>
+          </motion.div>
         </section>
 
         <footer className="border-t border-[var(--border)]/70 py-6 px-5 text-xs text-[var(--text-muted)]">
