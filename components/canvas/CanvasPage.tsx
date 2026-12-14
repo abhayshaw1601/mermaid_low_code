@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { Topbar } from '@/components/layout/Topbar';
-import { Sidebar } from '@/components/panels/Sidebar';
+import { Sidebar, type CanvasTool, type SidebarPopoverTab } from '@/components/panels/Sidebar';
 import { CanvasShell } from '@/components/canvas/CanvasShell';
 import { CodePanel } from '@/components/panels/CodePanel';
 import { PreviewPanel } from '@/components/panels/PreviewPanel';
@@ -17,7 +17,7 @@ import { graphToMermaid } from '@/lib/graphToMermaid';
 import { mermaidToGraph } from '@/lib/mermaidToGraph';
 import { applyDagreLayout } from '@/lib/dagre';
 import { decodeGraphState } from '@/lib/share';
-import type { NodeShape, CustomNode } from '@/types/graph';
+import type { NodeShape, CustomNode, DiagramType } from '@/types/graph';
 
 export function CanvasPage() {
   const [snapToGrid, setSnapToGrid] = useState(false);
@@ -26,13 +26,14 @@ export function CanvasPage() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [activeTool, setActiveTool] = useState<CanvasTool>('select');
+  const [popoverTab, setPopoverTab] = useState<SidebarPopoverTab>(null);
   const [isCodeOpen, setIsCodeOpen] = useState(true);
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [parseError, setParseError] = useState<string | null>(null);
+  const fitViewRef = useRef<(() => void) | null>(null);
 
   // Splitter resizable dimensions
-  const [sidebarWidth, setSidebarWidth] = useState(260);
   const [codePanelWidth, setCodePanelWidth] = useState(380);
   const [previewHeight, setPreviewHeight] = useState(280);
   const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
@@ -109,7 +110,7 @@ export function CanvasPage() {
   );
 
   const handleAddShape = useCallback(
-    (shape: NodeShape, label: string) => {
+    (shape: NodeShape, label: string, shapeDiagramType?: DiagramType) => {
       const id = `node_${Date.now().toString(36)}`;
       const offset = (nodes.length % 6) * 35;
       const newNode: CustomNode = {
@@ -122,41 +123,22 @@ export function CanvasPage() {
         data: {
           label: `${label} ${nodes.length + 1}`,
           shape,
-          diagramType: 'flowchart',
+          diagramType: shapeDiagramType || diagramType || 'flowchart',
         },
       };
       addNode(newNode);
     },
-    [addNode, nodes.length]
+    [addNode, diagramType, nodes.length]
   );
 
-  // Resize handler for Sidebar
-  const handleSidebarResizeStart = useCallback(
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      const startX = e.clientX;
-      const startWidth = sidebarWidth;
+  const handleAutoLayout = useCallback(() => {
+    const arranged = applyDagreLayout(nodes, edges, 'TB');
+    setNodes(arranged);
+  }, [nodes, edges, setNodes]);
 
-      const onMouseMove = (moveEvent: MouseEvent) => {
-        const deltaX = moveEvent.clientX - startX;
-        const newWidth = Math.min(Math.max(startWidth + deltaX, 180), 520);
-        setSidebarWidth(newWidth);
-      };
-
-      const onMouseUp = () => {
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-        document.body.style.cursor = '';
-        document.body.style.userSelect = '';
-      };
-
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
-      document.addEventListener('mousemove', onMouseMove);
-      document.addEventListener('mouseup', onMouseUp);
-    },
-    [sidebarWidth]
-  );
+  const handleFitView = useCallback(() => {
+    fitViewRef.current?.();
+  }, []);
 
   // Resize handler for CodePanel
   const handleCodeResizeStart = useCallback(
@@ -217,15 +199,17 @@ export function CanvasPage() {
   );
 
   const handleAddQuickNode = useCallback(() => {
-    handleAddShape('rect', 'Process Step');
+    handleAddShape('rect', 'Process Step', 'flowchart');
   }, [handleAddShape]);
 
   // Global keyboard shortcuts
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      const activeEl = document.activeElement as HTMLElement | null;
       const isInputActive =
-        document.activeElement?.tagName === 'INPUT' ||
-        document.activeElement?.tagName === 'TEXTAREA';
+        activeEl?.tagName === 'INPUT' ||
+        activeEl?.tagName === 'TEXTAREA' ||
+        activeEl?.isContentEditable;
 
       if (e.key === '?' && !isInputActive) {
         e.preventDefault();
@@ -238,12 +222,16 @@ export function CanvasPage() {
         setCustomThemeModalOpen(false);
         setExportModalOpen(false);
         setShareModalOpen(false);
+        setTemplatesModalOpen(false);
+        setPopoverTab(null);
+        setActiveTool('select');
         return;
       }
 
       if (isInputActive) return;
 
       const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (selectedNodeId) {
@@ -251,7 +239,7 @@ export function CanvasPage() {
         } else if (selectedEdgeId) {
           removeEdge(selectedEdgeId);
         }
-      } else if (mod && e.key.toLowerCase() === 'd' && selectedNodeId) {
+      } else if (mod && key === 'd' && selectedNodeId) {
         e.preventDefault();
         const targetNode = nodes.find((n) => n.id === selectedNodeId);
         if (targetNode) {
@@ -269,17 +257,67 @@ export function CanvasPage() {
             },
           });
         }
-      } else if (e.key.toLowerCase() === 'g' && !mod) {
-        setSnapToGrid((prev) => !prev);
-      } else if (e.key.toLowerCase() === 'l' && !mod) {
-        const arranged = applyDagreLayout(nodes, edges, 'TB');
-        setNodes(arranged);
+      } else if (mod && key === 'j') {
+        e.preventDefault();
+        setTemplatesModalOpen((prev) => !prev);
+      } else if (!mod && !e.altKey) {
+        if (e.key === '/') {
+          e.preventDefault();
+          setPopoverTab((prev) => (prev === 'shapes' ? null : 'shapes'));
+        } else if (key === 'v') {
+          setActiveTool('select');
+          setPopoverTab(null);
+        } else if (key === 'r') {
+          setActiveTool('select');
+          handleAddShape('rect', 'Process Step', 'flowchart');
+        } else if (key === 'o') {
+          setActiveTool('select');
+          handleAddShape('round', 'Operation', 'flowchart');
+        } else if (key === 'd') {
+          setActiveTool('select');
+          handleAddShape('diamond', 'Is Valid?', 'flowchart');
+        } else if (key === 'a') {
+          setActiveTool((prev) => (prev === 'connect' ? 'select' : 'connect'));
+        } else if (key === 't') {
+          setActiveTool('select');
+          if (diagramType === 'sequence') {
+            handleAddShape('note', 'Note: auth check', 'sequence');
+          } else if (diagramType === 'er') {
+            handleAddShape('entity', 'CUSTOMER', 'er');
+          } else if (diagramType === 'classDiagram') {
+            handleAddShape('class', 'DiagramEngine', 'classDiagram');
+          } else {
+            handleAddShape('stadium', 'Start / End', 'flowchart');
+          }
+        } else if (key === 'i') {
+          setPopoverTab((prev) => (prev === 'elements' ? null : 'elements'));
+        } else if (key === 'f') {
+          e.preventDefault();
+          handleFitView();
+        } else if (key === 'c') {
+          setIsCodeOpen((prev) => !prev);
+        } else if (key === 'g') {
+          setSnapToGrid((prev) => !prev);
+        } else if (key === 'l') {
+          handleAutoLayout();
+        }
       }
     }
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNodeId, selectedEdgeId, removeNode, removeEdge, nodes, edges, addNode, setNodes]);
+  }, [
+    selectedNodeId,
+    selectedEdgeId,
+    removeNode,
+    removeEdge,
+    nodes,
+    addNode,
+    diagramType,
+    handleAddShape,
+    handleAutoLayout,
+    handleFitView,
+  ]);
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[var(--bg)] text-[var(--text)]">
@@ -298,32 +336,30 @@ export function CanvasPage() {
       />
 
       <div className="flex flex-1 w-full h-[calc(100vh-3.5rem)] overflow-hidden">
-        {/* Left: Shape Palette */}
-        <Sidebar
-          width={sidebarWidth}
-          onAddShape={handleAddShape}
-          isCollapsed={isSidebarCollapsed}
-          onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        />
-
-        {/* Resizable Divider: Sidebar <-> Center */}
-        {!isSidebarCollapsed && (
-          <div
-            onMouseDown={handleSidebarResizeStart}
-            onDoubleClick={() => setSidebarWidth(260)}
-            className="w-1.5 hover:w-2 bg-[var(--border)]/70 hover:bg-[var(--accent)] active:bg-[var(--accent)] cursor-col-resize transition-all select-none z-20 flex items-center justify-center group shrink-0"
-            title="Drag to resize Palette width • Double-click to reset"
-          >
-            <div className="w-0.5 h-6 rounded-full bg-[var(--text-muted)] group-hover:bg-white group-active:bg-white transition-colors" />
-          </div>
-        )}
-
-        {/* Center: Canvas + Bottom Preview Drawer */}
+        {/* Center: Canvas + Floating Rail + Bottom Preview Drawer */}
         <div className="flex-1 flex flex-col h-full relative overflow-hidden">
           <main className="flex-1 h-full relative overflow-hidden">
+            <Sidebar
+              activeTool={activeTool}
+              onSelectTool={setActiveTool}
+              onAddShape={handleAddShape}
+              onAutoLayout={handleAutoLayout}
+              onFitView={handleFitView}
+              onOpenTemplates={() => setTemplatesModalOpen(true)}
+              onToggleCode={() => setIsCodeOpen((prev) => !prev)}
+              isCodeOpen={isCodeOpen}
+              popoverTab={popoverTab}
+              onChangePopoverTab={setPopoverTab}
+            />
+
             <ReactFlowProvider>
               <CanvasShell
                 snapToGrid={snapToGrid}
+                activeTool={activeTool}
+                onSelectTool={setActiveTool}
+                onFitViewReady={(fn) => {
+                  fitViewRef.current = fn;
+                }}
                 onAddQuickNode={handleAddQuickNode}
                 onOpenTemplates={() => setTemplatesModalOpen(true)}
               />

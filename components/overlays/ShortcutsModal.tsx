@@ -12,16 +12,22 @@ export function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
   if (!isOpen) return null;
 
   const shortcuts = [
+    { key: '/', desc: 'Toggle Shape Palette popover' },
+    { key: 'Ctrl + J / ⌘J', desc: 'Open Templates Gallery' },
+    { key: 'V', desc: 'Select & Move tool' },
+    { key: 'R / O / D / T', desc: 'Add Rectangle, Rounded, Diamond, or Context Node' },
+    { key: 'A', desc: 'Toggle Connect Nodes mode' },
+    { key: 'I', desc: 'Toggle Canvas Elements inspector' },
+    { key: 'F', desc: 'Fit diagram to view' },
+    { key: 'C', desc: 'Toggle Mermaid Code panel' },
+    { key: 'L', desc: 'Auto-layout nodes hierarchy (Dagre)' },
+    { key: 'G', desc: 'Toggle 16px grid snap' },
     { key: 'Ctrl + Z / ⌘Z', desc: 'Undo last canvas action' },
     { key: 'Ctrl + Shift + Z / ⌘⇧Z', desc: 'Redo previously undone action' },
-    { key: 'Delete / Backspace', desc: 'Delete currently selected node or edge' },
-    { key: 'Click Edge "+ Text"', desc: 'Put text / label in between connected nodes' },
-    { key: 'Double Click Label', desc: 'Edit text on node or edge' },
     { key: 'Ctrl + D / ⌘D', desc: 'Duplicate selected node' },
-    { key: 'G', desc: 'Toggle 16px grid snap' },
-    { key: 'L', desc: 'Auto-layout nodes hierarchy (Dagre)' },
-    { key: 'Drag between Handles', desc: 'Create connecting arrow edge' },
-    { key: 'Esc', desc: 'Deselect all / close open dialogs' },
+    { key: 'Delete / Backspace', desc: 'Delete currently selected node or edge' },
+    { key: 'Double Click Label', desc: 'Edit text on node or edge' },
+    { key: 'Esc', desc: 'Close popovers / exit Connect mode' },
   ];
 
   return (

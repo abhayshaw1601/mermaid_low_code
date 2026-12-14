@@ -12,19 +12,30 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
-import { Plus, ArrowsIn, Sparkle, SquaresFour } from '@phosphor-icons/react';
+import { Plus, ArrowsIn, Sparkle, SquaresFour, ArrowUpRight, X } from '@phosphor-icons/react';
 import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
 import { nodeTypes } from './nodes';
 import { edgeTypes } from './edges';
 import { ContextMenu, type ContextMenuState } from '@/components/overlays/ContextMenu';
+import type { CanvasTool } from '@/components/panels/Sidebar';
 
 interface CanvasShellProps {
   snapToGrid: boolean;
+  activeTool?: CanvasTool;
+  onSelectTool?: (tool: CanvasTool) => void;
+  onFitViewReady?: (fitViewFn: () => void) => void;
   onAddQuickNode: () => void;
   onOpenTemplates: () => void;
 }
 
-export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: CanvasShellProps) {
+export function CanvasShell({
+  snapToGrid,
+  activeTool = 'select',
+  onSelectTool,
+  onFitViewReady,
+  onAddQuickNode,
+  onOpenTemplates,
+}: CanvasShellProps) {
   const {
     nodes,
     edges,
@@ -36,6 +47,8 @@ export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: Can
     setSelectedEdgeId,
   } = useGraphStore();
 
+  const [pendingSourceId, setPendingSourceId] = useState<string | null>(null);
+  const effectivePendingSourceId = activeTool === 'connect' ? pendingSourceId : null;
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({
     isOpen: false,
     x: 0,
@@ -46,17 +59,44 @@ export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: Can
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useRef<ReactFlowInstance<CustomNode, CustomEdge> | null>(null);
 
-  const onInit = useCallback((instance: ReactFlowInstance<CustomNode, CustomEdge>) => {
-    reactFlowInstance.current = instance;
-    instance.fitView({ padding: 0.2 });
-  }, []);
+  const onInit = useCallback(
+    (instance: ReactFlowInstance<CustomNode, CustomEdge>) => {
+      reactFlowInstance.current = instance;
+      instance.fitView({ padding: 0.2 });
+      onFitViewReady?.(() => instance.fitView({ duration: 400, padding: 0.25 }));
+    },
+    [onFitViewReady]
+  );
 
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: { id: string }) => {
+      if (activeTool === 'connect') {
+        if (!effectivePendingSourceId) {
+          setPendingSourceId(node.id);
+          setSelectedNodeId(node.id);
+          setSelectedEdgeId(null);
+          return;
+        }
+        if (effectivePendingSourceId === node.id) {
+          setPendingSourceId(null);
+          return;
+        }
+        onConnect({
+          source: effectivePendingSourceId,
+          target: node.id,
+          sourceHandle: null,
+          targetHandle: null,
+        });
+        setPendingSourceId(null);
+        setSelectedNodeId(node.id);
+        setSelectedEdgeId(null);
+        return;
+      }
+
       setSelectedNodeId(node.id);
       setSelectedEdgeId(null);
     },
-    [setSelectedNodeId, setSelectedEdgeId]
+    [activeTool, effectivePendingSourceId, onConnect, setSelectedNodeId, setSelectedEdgeId]
   );
 
   const onEdgeClick = useCallback(
@@ -68,6 +108,7 @@ export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: Can
   );
 
   const onPaneClick = useCallback(() => {
+    setPendingSourceId(null);
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
     setContextMenu((prev) => ({ ...prev, isOpen: false }));
@@ -153,7 +194,9 @@ export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: Can
       ref={reactFlowWrapper}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      className="relative w-full h-full select-none bg-[var(--bg)] overflow-hidden"
+      className={`relative w-full h-full select-none bg-[var(--bg)] overflow-hidden ${
+        activeTool === 'connect' ? 'cursor-crosshair' : ''
+      }`}
     >
       <ReactFlow
         nodes={nodes}
@@ -189,7 +232,7 @@ export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: Can
 
         <Controls
           showInteractive={false}
-          className="m-4 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xl"
+          className="m-4 !left-16 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xl"
         />
 
         <MiniMap
@@ -199,6 +242,27 @@ export function CanvasShell({ snapToGrid, onAddQuickNode, onOpenTemplates }: Can
           zoomable
           pannable
         />
+
+        {activeTool === 'connect' && (
+          <Panel position="top-center" className="mt-3">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--accent)]/60 bg-[var(--surface)]/95 backdrop-blur-md text-xs text-[var(--text)] shadow-lg">
+              <ArrowUpRight size={14} className="text-[var(--accent)]" weight="bold" />
+              <span>
+                {effectivePendingSourceId
+                  ? 'Source selected — click target node to connect'
+                  : 'Connect mode — click source node, then target node'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onSelectTool?.('select')}
+                title="Exit connect mode (Esc)"
+                className="p-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          </Panel>
+        )}
 
         {/* Quick action floating pill on canvas */}
         <Panel position="top-right" className="m-4 flex items-center gap-2">

@@ -1,38 +1,130 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Square,
-  Diamond,
-  Circle,
-  Shapes,
   Plus,
+  Sparkle,
+  Cursor,
+  Square,
+  Circle,
+  Diamond,
+  ArrowUpRight,
+  MagicWand,
+  TextT,
+  Stack,
+  Scan,
+  Code,
+  X,
   Trash,
-  Info,
   DotsSixVertical,
-  User,
   Note,
   Database,
-  Code,
-  CaretLeft,
-  CaretRight,
+  User,
+  Shapes,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { NODE_TYPES, type NodeTypeDef } from '@/lib/nodeTypes';
-import type { NodeShape } from '@/types/graph';
+import type { DiagramType, NodeShape } from '@/types/graph';
+
+export type CanvasTool = 'select' | 'connect';
+export type SidebarPopoverTab = 'shapes' | 'elements' | null;
 
 interface SidebarProps {
-  onAddShape: (shape: NodeShape, label: string) => void;
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
-  width?: number;
+  activeTool: CanvasTool;
+  onSelectTool: (tool: CanvasTool) => void;
+  onAddShape: (shape: NodeShape, label: string, shapeDiagramType?: DiagramType) => void;
+  onAutoLayout: () => void;
+  onFitView: () => void;
+  onOpenTemplates: () => void;
+  onToggleCode: () => void;
+  isCodeOpen: boolean;
+  popoverTab: SidebarPopoverTab;
+  onChangePopoverTab: (tab: SidebarPopoverTab) => void;
+}
+
+interface RailButtonProps {
+  icon: React.ReactNode;
+  label: string;
+  shortcut?: string;
+  shortcutAlign?: 'corner' | 'bottom';
+  isActive?: boolean;
+  onClick?: () => void;
+  draggable?: boolean;
+  onDragStart?: (e: React.DragEvent) => void;
+}
+
+function RailButton({
+  icon,
+  label,
+  shortcut,
+  shortcutAlign = 'corner',
+  isActive = false,
+  onClick,
+  draggable = false,
+  onDragStart,
+}: RailButtonProps) {
+  return (
+    <button
+      type="button"
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onClick={onClick}
+      aria-label={label}
+      className={`group relative w-[34px] h-[34px] rounded-lg flex items-center justify-center transition-all cursor-pointer select-none ${
+        draggable ? 'active:cursor-grabbing' : ''
+      } ${
+        isActive
+          ? 'bg-[var(--surface-subtle)] text-[var(--text)] ring-1 ring-[var(--border)] shadow-xs'
+          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)]/70'
+      }`}
+    >
+      <span className={shortcutAlign === 'bottom' ? '-translate-y-1' : ''}>
+        {icon}
+      </span>
+
+      {shortcut &&
+        (shortcutAlign === 'bottom' ? (
+          <span
+            className={`absolute bottom-[3px] inset-x-0 text-center text-[7px] font-mono font-semibold leading-none tracking-tighter pointer-events-none ${
+              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]/75'
+            }`}
+          >
+            {shortcut}
+          </span>
+        ) : (
+          <span
+            className={`absolute bottom-[3px] right-[4px] text-[8.5px] font-mono font-semibold leading-none tracking-tighter pointer-events-none ${
+              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]/75'
+            }`}
+          >
+            {shortcut}
+          </span>
+        ))}
+
+      {/* Hover Tooltip */}
+      <span className="pointer-events-none absolute left-full ml-2.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[11px] font-medium text-[var(--text)] shadow-xl whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50 flex items-center gap-1.5">
+        <span>{label}</span>
+        {shortcut && (
+          <kbd className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[9.5px] font-mono text-[var(--accent)]">
+            {shortcut}
+          </kbd>
+        )}
+      </span>
+    </button>
+  );
 }
 
 export function Sidebar({
+  activeTool,
+  onSelectTool,
   onAddShape,
-  isCollapsed = false,
-  onToggleCollapse,
-  width = 260,
+  onAutoLayout,
+  onFitView,
+  onOpenTemplates,
+  onToggleCode,
+  isCodeOpen,
+  popoverTab,
+  onChangePopoverTab,
 }: SidebarProps) {
   const {
     nodes,
@@ -43,258 +135,422 @@ export function Sidebar({
     setSelectedNodeId,
   } = useGraphStore();
 
-  const getShapeIcon = (shape: NodeShape) => {
+  const [hoveredShapeHint, setHoveredShapeHint] = useState<string | null>(null);
+
+  const getShapeIcon = (shape: NodeShape, size = 16) => {
     switch (shape) {
       case 'rect':
-        return <Square size={16} weight="bold" />;
+        return <Square size={size} weight="regular" />;
       case 'diamond':
-        return <Diamond size={16} weight="bold" />;
+        return <Diamond size={size} weight="regular" />;
       case 'round':
-        return <Circle size={16} weight="bold" />;
+        return <Circle size={size} weight="regular" />;
       case 'stadium':
-        return <div className="w-4 h-2.5 rounded-full border-2 border-current" />;
+        return <div className="w-4 h-2.5 rounded-full border-[1.75px] border-current" />;
       case 'actor':
-        return <User size={16} weight="bold" />;
+        return <User size={size} weight="regular" />;
       case 'note':
-        return <Note size={16} weight="bold" />;
+        return <Note size={size} weight="regular" />;
       case 'entity':
-        return <Database size={16} weight="bold" />;
+        return <Database size={size} weight="regular" />;
       case 'class':
-        return <Code size={16} weight="bold" />;
+        return <Code size={size} weight="regular" />;
       default:
-        return <Square size={16} weight="bold" />;
+        return <Square size={size} weight="regular" />;
     }
   };
 
-  const onDragStart = (
-    event: React.DragEvent,
-    item: NodeTypeDef
-  ) => {
-    event.dataTransfer.setData(
-      'application/reactflow',
-      JSON.stringify({
-        shape: item.shape,
-        label: item.defaultLabel,
-        diagramType: item.diagramType,
-      })
-    );
-    event.dataTransfer.effectAllowed = 'move';
+  const makeDragStart =
+    (shape: NodeShape, label: string, itemDiagramType: DiagramType) =>
+    (event: React.DragEvent) => {
+      event.dataTransfer.setData(
+        'application/reactflow',
+        JSON.stringify({
+          shape,
+          label,
+          diagramType: itemDiagramType,
+        })
+      );
+      event.dataTransfer.effectAllowed = 'move';
+    };
+
+  const getContextShape = (): NodeTypeDef => {
+    switch (diagramType) {
+      case 'sequence':
+        return NODE_TYPES.find((n) => n.shape === 'note') || NODE_TYPES[0];
+      case 'er':
+        return NODE_TYPES.find((n) => n.shape === 'entity') || NODE_TYPES[0];
+      case 'classDiagram':
+        return NODE_TYPES.find((n) => n.shape === 'class') || NODE_TYPES[0];
+      case 'flowchart':
+      default:
+        return NODE_TYPES.find((n) => n.shape === 'stadium') || NODE_TYPES[3];
+    }
   };
 
+  const contextShape = getContextShape();
   const activeShapes = NODE_TYPES.filter((item) => item.diagramType === diagramType);
   const otherShapes = NODE_TYPES.filter((item) => item.diagramType !== diagramType);
 
-  // If collapsed to icon rail (on tablet or manual collapse)
-  if (isCollapsed) {
-    return (
-      <aside className="w-14 border-r border-[var(--border)] bg-[var(--surface)] flex flex-col items-center py-3 shrink-0 select-none overflow-y-auto z-10 transition-all">
-        <button
-          onClick={onToggleCollapse}
-          title="Expand Palette Sidebar"
-          className="w-9 h-9 rounded-lg border border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--accent)] flex items-center justify-center mb-4 transition-colors cursor-pointer"
-        >
-          <CaretRight size={16} weight="bold" />
-        </button>
+  const togglePopover = (tab: Exclude<SidebarPopoverTab, null>) => {
+    onChangePopoverTab(popoverTab === tab ? null : tab);
+  };
 
-        <div className="flex flex-col gap-2 w-full px-2">
-          {activeShapes.map((item) => (
-            <div
-              key={item.shape}
-              draggable
-              onDragStart={(e) => onDragStart(e, item)}
-              onClick={() => onAddShape(item.shape, item.defaultLabel)}
-              title={`${item.label} (Drag or click to add)`}
-              className="w-10 h-10 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] cursor-grab active:cursor-grabbing transition-all group"
-            >
-              {getShapeIcon(item.shape)}
-            </div>
-          ))}
-        </div>
-      </aside>
-    );
-  }
+  const groupClass =
+    'rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-0.5';
 
   return (
     <aside
-      style={{ width: `${width}px` }}
-      className="border-r border-[var(--border)] bg-[var(--surface)] flex flex-col shrink-0 select-none overflow-hidden h-full z-10"
+      aria-label="Canvas Tool Sidebar"
+      className="absolute left-3 top-3 bottom-3 z-20 flex items-start gap-2.5 pointer-events-none select-none"
     >
-      {/* Header */}
-      <div className="p-3.5 border-b border-[var(--border)] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Shapes size={17} className="text-[var(--accent)]" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-            Node Palette
-          </span>
+      {/* Floating 4-Group Vertical Icon Rail */}
+      <div className="flex flex-col gap-1.5 pointer-events-auto">
+        {/* Group 1: Quick Add / Shape Palette */}
+        <div className={groupClass}>
+          <RailButton
+            icon={<Plus size={18} weight="regular" />}
+            label="Add Shape Palette"
+            shortcut="/"
+            isActive={popoverTab === 'shapes'}
+            onClick={() => togglePopover('shapes')}
+          />
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--accent)] border border-[var(--border)]">
-            {nodes.length} nodes
-          </span>
-          {onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              title="Collapse to icons"
-              className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors"
-            >
-              <CaretLeft size={14} />
-            </button>
-          )}
+        {/* Group 2: Templates Gallery */}
+        <div className={groupClass}>
+          <RailButton
+            icon={<Sparkle size={17} weight="regular" />}
+            label="Templates Gallery"
+            shortcut="CTRLJ"
+            shortcutAlign="bottom"
+            onClick={onOpenTemplates}
+          />
+        </div>
+
+        {/* Group 3: Primary Canvas Tools & Shapes */}
+        <div className={groupClass}>
+          <RailButton
+            icon={<Cursor size={17} weight="regular" />}
+            label="Select & Move"
+            shortcut="V"
+            isActive={activeTool === 'select' && !popoverTab}
+            onClick={() => onSelectTool('select')}
+          />
+
+          <RailButton
+            icon={<Square size={17} weight="regular" />}
+            label="Rectangle Node (Click or Drag)"
+            shortcut="R"
+            draggable
+            onDragStart={makeDragStart('rect', 'Process Step', 'flowchart')}
+            onClick={() => {
+              onSelectTool('select');
+              onAddShape('rect', 'Process Step', 'flowchart');
+            }}
+          />
+
+          <RailButton
+            icon={<Circle size={17} weight="regular" />}
+            label="Rounded Node (Click or Drag)"
+            shortcut="O"
+            draggable
+            onDragStart={makeDragStart('round', 'Operation', 'flowchart')}
+            onClick={() => {
+              onSelectTool('select');
+              onAddShape('round', 'Operation', 'flowchart');
+            }}
+          />
+
+          <RailButton
+            icon={<Diamond size={17} weight="regular" />}
+            label="Decision Diamond (Click or Drag)"
+            shortcut="D"
+            draggable
+            onDragStart={makeDragStart('diamond', 'Is Valid?', 'flowchart')}
+            onClick={() => {
+              onSelectTool('select');
+              onAddShape('diamond', 'Is Valid?', 'flowchart');
+            }}
+          />
+
+          <RailButton
+            icon={<ArrowUpRight size={17} weight="regular" />}
+            label="Connect Nodes"
+            shortcut="A"
+            isActive={activeTool === 'connect'}
+            onClick={() =>
+              onSelectTool(activeTool === 'connect' ? 'select' : 'connect')
+            }
+          />
+
+          <RailButton
+            icon={<MagicWand size={17} weight="regular" />}
+            label="Auto-Layout (Dagre)"
+            shortcut="L"
+            onClick={onAutoLayout}
+          />
+
+          <RailButton
+            icon={<TextT size={17} weight="regular" />}
+            label={`Add ${contextShape.label} (Click or Drag)`}
+            shortcut="T"
+            draggable
+            onDragStart={makeDragStart(
+              contextShape.shape,
+              contextShape.defaultLabel,
+              contextShape.diagramType
+            )}
+            onClick={() => {
+              onSelectTool('select');
+              onAddShape(
+                contextShape.shape,
+                contextShape.defaultLabel,
+                contextShape.diagramType
+              );
+            }}
+          />
+
+          <RailButton
+            icon={<Stack size={17} weight="regular" />}
+            label={`Inspect Elements (${nodes.length})`}
+            shortcut="I"
+            isActive={popoverTab === 'elements'}
+            onClick={() => togglePopover('elements')}
+          />
+        </div>
+
+        {/* Group 4: View & Code Utilities */}
+        <div className={groupClass}>
+          <RailButton
+            icon={<Scan size={17} weight="regular" />}
+            label="Fit Canvas to View"
+            shortcut="F"
+            onClick={onFitView}
+          />
+
+          <RailButton
+            icon={<Code size={17} weight="regular" />}
+            label="Toggle Mermaid Code"
+            shortcut="C"
+            isActive={isCodeOpen}
+            onClick={onToggleCode}
+          />
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-4">
-        {/* Active Diagram Type Draggable Shapes */}
-        <div>
-          <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
-            <span>Drag to Canvas ({diagramType})</span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2">
-            {activeShapes.map((item) => (
-              <div
-                key={item.shape}
-                draggable
-                onDragStart={(e) => onDragStart(e, item)}
-                className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-all cursor-grab active:cursor-grabbing shadow-sm"
+      {/* Floating Palette & Elements Popover */}
+      {popoverTab && (
+        <div className="pointer-events-auto w-72 max-h-full rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-2 duration-150">
+          {/* Header Tabs */}
+          <div className="px-2.5 py-2 border-b border-[var(--border)] bg-[var(--surface-subtle)]/70 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 bg-[var(--surface)] p-0.5 rounded-lg border border-[var(--border)]">
+              <button
+                type="button"
+                onClick={() => onChangePopoverTab('shapes')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  popoverTab === 'shapes'
+                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
               >
-                <div className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
-                  <DotsSixVertical size={16} />
-                </div>
+                <Shapes size={13} weight="bold" />
+                <span>Shapes</span>
+              </button>
 
-                <div className="w-7 h-7 rounded bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] shrink-0 transition-colors">
-                  {getShapeIcon(item.shape)}
-                </div>
+              <button
+                type="button"
+                onClick={() => onChangePopoverTab('elements')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  popoverTab === 'elements'
+                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                <Stack size={13} weight="bold" />
+                <span>Elements</span>
+                <span className="text-[10px] font-mono px-1 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
+                  {nodes.length}
+                </span>
+              </button>
+            </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-medium text-[var(--text)] group-hover:text-[var(--accent)] truncate transition-colors">
-                    {item.label}
+            <button
+              type="button"
+              onClick={() => onChangePopoverTab(null)}
+              title="Close (Esc)"
+              className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+            >
+              <X size={14} />
+            </button>
+          </div>
+
+          {/* Popover Body */}
+          <div className="flex-1 overflow-y-auto p-3 space-y-4">
+            {popoverTab === 'shapes' ? (
+              <>
+                <div>
+                  <div className="flex items-center justify-between text-[10.5px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
+                    <span>{diagramType} Shapes</span>
+                    <span className="font-mono text-[10px]">Drag or click</span>
                   </div>
-                  <p className="text-[10px] text-[var(--text-muted)] truncate font-mono">
-                    {item.mermaidToken.replace('label', item.defaultLabel)}
+
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {activeShapes.map((item) => (
+                      <div
+                        key={item.shape}
+                        draggable
+                        onDragStart={makeDragStart(
+                          item.shape,
+                          item.defaultLabel,
+                          item.diagramType
+                        )}
+                        onMouseEnter={() => setHoveredShapeHint(item.description)}
+                        onMouseLeave={() => setHoveredShapeHint(null)}
+                        className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-all cursor-grab active:cursor-grabbing"
+                      >
+                        <div className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
+                          <DotsSixVertical size={15} />
+                        </div>
+
+                        <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] shrink-0 transition-colors">
+                          {getShapeIcon(item.shape, 15)}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium text-[var(--text)] group-hover:text-[var(--accent)] truncate transition-colors">
+                            {item.label}
+                          </div>
+                          <p className="text-[10px] text-[var(--text-muted)] truncate font-mono">
+                            {item.mermaidToken.replace('label', item.defaultLabel)}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onAddShape(item.shape, item.defaultLabel, item.diagramType)
+                          }
+                          title="Click to add to canvas"
+                          className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <Plus size={14} weight="bold" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {otherShapes.length > 0 && (
+                  <div>
+                    <div className="text-[10.5px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
+                      Other Diagram Shapes
+                    </div>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {otherShapes.map((item) => (
+                        <div
+                          key={item.shape}
+                          draggable
+                          onDragStart={makeDragStart(
+                            item.shape,
+                            item.defaultLabel,
+                            item.diagramType
+                          )}
+                          onMouseEnter={() => setHoveredShapeHint(item.description)}
+                          onMouseLeave={() => setHoveredShapeHint(null)}
+                          className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/50 hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-all cursor-grab active:cursor-grabbing"
+                        >
+                          <div className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
+                            <DotsSixVertical size={15} />
+                          </div>
+
+                          <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] shrink-0 transition-colors">
+                            {getShapeIcon(item.shape, 15)}
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-medium text-[var(--text)] group-hover:text-[var(--accent)] truncate transition-colors">
+                              {item.label}
+                            </div>
+                            <span className="text-[9.5px] px-1 py-0.2 rounded bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)] font-mono">
+                              {item.diagramType}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onAddShape(item.shape, item.defaultLabel, item.diagramType)
+                            }
+                            title="Click to add"
+                            className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                          >
+                            <Plus size={14} weight="bold" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {hoveredShapeHint && (
+                  <p className="text-[11px] text-[var(--text-muted)] border-t border-[var(--border)] pt-2">
+                    {hoveredShapeHint}
                   </p>
+                )}
+              </>
+            ) : (
+              <div>
+                <div className="flex items-center justify-between text-[10.5px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
+                  <span>Canvas Elements</span>
+                  <span className="font-mono text-[10px]">
+                    {nodes.length} nodes · {edges.length} edges
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onAddShape(item.shape, item.defaultLabel)}
-                  title="Click to add to canvas"
-                  className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--surface-subtle)] transition-colors"
-                >
-                  <Plus size={14} weight="bold" />
-                </button>
+                {nodes.length === 0 ? (
+                  <div className="p-4 rounded-lg border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
+                    No nodes on canvas
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {nodes.map((node) => {
+                      const isSelected = selectedNodeId === node.id;
+                      return (
+                        <div
+                          key={node.id}
+                          onClick={() => setSelectedNodeId(node.id)}
+                          className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--accent)] font-medium'
+                              : 'border-[var(--border)] bg-[var(--surface-subtle)]/50 text-[var(--text)] hover:border-[var(--text-muted)]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 truncate">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                            <span className="truncate">{node.data?.label || node.id}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeNode(node.id);
+                            }}
+                            title="Delete Node"
+                            className="text-[var(--text-muted)] hover:text-red-400 p-0.5 rounded transition-colors ml-1 cursor-pointer"
+                          >
+                            <Trash size={13} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            ))}
+            )}
           </div>
         </div>
-
-        {/* Other Diagram Shapes */}
-        {otherShapes.length > 0 && (
-          <div>
-            <div className="text-[11px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
-              Other Shape Types
-            </div>
-            <div className="grid grid-cols-1 gap-2">
-              {otherShapes.map((item) => (
-                <div
-                  key={item.shape}
-                  draggable
-                  onDragStart={(e) => onDragStart(e, item)}
-                  className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-all cursor-grab active:cursor-grabbing"
-                >
-                  <div className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
-                    <DotsSixVertical size={16} />
-                  </div>
-
-                  <div className="w-7 h-7 rounded bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] shrink-0 transition-colors">
-                    {getShapeIcon(item.shape)}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium text-[var(--text)] group-hover:text-[var(--accent)] truncate transition-colors">
-                      {item.label}
-                    </div>
-                    <span className="text-[9px] px-1 py-0.2 rounded bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)] font-mono">
-                      {item.diagramType}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onAddShape(item.shape, item.defaultLabel)}
-                    title="Click to add"
-                    className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--surface-subtle)] transition-colors"
-                  >
-                    <Plus size={14} weight="bold" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Current Graph Nodes list */}
-        <div>
-          <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)] mb-2 uppercase tracking-wider">
-            <span>Canvas Elements</span>
-            <span className="font-mono text-[10px]">{edges.length} edges</span>
-          </div>
-
-          {nodes.length === 0 ? (
-            <div className="p-3 rounded-lg border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
-              No nodes on canvas
-            </div>
-          ) : (
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-              {nodes.map((node) => {
-                const isSelected = selectedNodeId === node.id;
-                return (
-                  <div
-                    key={node.id}
-                    onClick={() => setSelectedNodeId(node.id)}
-                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-md border text-xs cursor-pointer transition-colors ${
-                      isSelected
-                        ? 'border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--accent)] font-medium'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--text-muted)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 truncate">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
-                      <span className="truncate">{node.data?.label || node.id}</span>
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeNode(node.id);
-                      }}
-                      title="Delete Node"
-                      className="text-[var(--text-muted)] hover:text-red-400 p-0.5 rounded transition-colors ml-1"
-                    >
-                      <Trash size={13} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Tips Banner */}
-        <div className="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] space-y-1 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-1.5 text-[var(--text)] font-medium text-[11px]">
-            <Info size={14} className="text-[var(--accent)]" />
-            <span>Workflow Tips</span>
-          </div>
-          <p className="text-[11px] leading-relaxed">
-            - Drag any shape directly onto the canvas.
-            <br />
-            - Double-click a node to edit label.
-            <br />
-            - Press <kbd className="px-1 py-0.2 rounded border bg-[var(--surface)] font-mono">?</kbd> for keyboard shortcuts.
-          </p>
-        </div>
-      </div>
+      )}
     </aside>
   );
 }
