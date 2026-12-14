@@ -4,12 +4,13 @@ export function ThemeScriptInject() {
   const scriptContent = `
     (function() {
       try {
-        var raw = localStorage.getItem('mermaid-theme-storage');
+        localStorage.removeItem('mermaid-theme-storage');
+        var raw = localStorage.getItem('mermaid-theme-v2');
         var theme = 'dark';
         if (raw) {
           var parsed = JSON.parse(raw);
           var saved = parsed && parsed.state && parsed.state.theme;
-          if (saved === 'light' || saved === 'arctic' || saved === 'monochrome') {
+          if (saved === 'light') {
             theme = 'light';
           }
         }

@@ -28,7 +28,7 @@ export const useThemeStore = create<ThemeState>()(
       },
     }),
     {
-      name: 'mermaid-theme-storage',
+      name: 'mermaid-theme-v2',
       onRehydrateStorage: () => (state) => {
         if (state) {
           const normalized = normalizeThemeName(state.theme);
