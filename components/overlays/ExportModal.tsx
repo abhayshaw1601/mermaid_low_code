@@ -26,7 +26,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
 
   if (!isOpen) return null;
 
-  const getSvgString = async (): Promise<string> => {
+  const getSvgString = async (options?: { htmlLabels?: boolean }): Promise<string> => {
     const mermaid = (await import('mermaid')).default;
     const code = graphToMermaid(nodes, edges, diagramType);
     const activeTokens =
@@ -37,6 +37,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'loose',
+      htmlLabels: options?.htmlLabels ?? true,
       theme: 'base',
       themeVariables: {
         primaryColor: activeTokens.surface,
@@ -46,7 +47,8 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
         secondaryColor: activeTokens.surfaceSubtle,
         tertiaryColor: activeTokens.bg,
         edgeLabelBackground: activeTokens.surface,
-        fontFamily: 'var(--font-sans)',
+        fontFamily:
+          'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       },
     });
 
@@ -55,17 +57,21 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
     return svg;
   };
 
+  const triggerDownload = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const handleDownloadSvg = async () => {
     setExporting('svg');
     try {
-      const svg = await getSvgString();
+      const svg = await getSvgString({ htmlLabels: true });
       const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `mermaid-${diagramType}-${Date.now()}.svg`;
-      link.click();
-      URL.revokeObjectURL(url);
+      triggerDownload(blob, `mermaid-${diagramType}-${Date.now()}.svg`);
     } catch (err) {
       console.error('Failed to export SVG:', err);
     } finally {
@@ -76,46 +82,81 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
   const handleDownloadPng = async () => {
     setExporting('png');
     try {
-      const svg = await getSvgString();
+      const svg = await getSvgString({ htmlLabels: false });
       const parser = new DOMParser();
       const svgDoc = parser.parseFromString(svg, 'image/svg+xml');
       const svgElement = svgDoc.documentElement;
 
-      const width = parseFloat(svgElement.getAttribute('width') || '800') || 800;
-      const height = parseFloat(svgElement.getAttribute('height') || '600') || 600;
+      const viewBox = svgElement
+        .getAttribute('viewBox')
+        ?.trim()
+        .split(/[\s,]+/)
+        .map(Number);
+      const hasValidViewBox =
+        viewBox && viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0;
+
+      const rawWidth = svgElement.getAttribute('width');
+      const rawHeight = svgElement.getAttribute('height');
+      const parsedWidth =
+        rawWidth && !rawWidth.includes('%') ? parseFloat(rawWidth) : NaN;
+      const parsedHeight =
+        rawHeight && !rawHeight.includes('%') ? parseFloat(rawHeight) : NaN;
+
+      const width =
+        (hasValidViewBox ? viewBox[2] : NaN) || parsedWidth || 800;
+      const height =
+        (hasValidViewBox ? viewBox[3] : NaN) || parsedHeight || 600;
+
+      svgElement.setAttribute('width', String(width));
+      svgElement.setAttribute('height', String(height));
+      svgElement.style.removeProperty('max-width');
+
+      const serializedSvg = new XMLSerializer().serializeToString(svgElement);
+      const svgBytes = new TextEncoder().encode(serializedSvg);
+      let binary = '';
+      for (let i = 0; i < svgBytes.length; i++) {
+        binary += String.fromCharCode(svgBytes[i]);
+      }
+      const dataUrl = `data:image/svg+xml;base64,${btoa(binary)}`;
 
       // 2x retina scale
       const scale = 2;
       const canvas = document.createElement('canvas');
-      canvas.width = width * scale;
-      canvas.height = height * scale;
+      canvas.width = Math.ceil(width * scale);
+      canvas.height = Math.ceil(height * scale);
 
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) {
+        throw new Error('Could not initialize 2D canvas context.');
+      }
 
-      const img = new window.Image();
-      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
+      await new Promise<void>((resolve, reject) => {
+        const img = new window.Image();
+        img.onload = () => {
+          try {
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, width, height);
 
-      img.onload = () => {
-        ctx.scale(scale, scale);
-        ctx.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url);
-
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const pngUrl = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = pngUrl;
-          link.download = `mermaid-${diagramType}-${Date.now()}.png`;
-          link.click();
-          URL.revokeObjectURL(pngUrl);
-          setExporting(null);
-        }, 'image/png');
-      };
-      img.src = url;
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                reject(new Error('Canvas toBlob returned null.'));
+                return;
+              }
+              triggerDownload(blob, `mermaid-${diagramType}-${Date.now()}.png`);
+              resolve();
+            }, 'image/png');
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          reject(new Error('Failed to load rendered SVG into Image.'));
+        };
+        img.src = dataUrl;
+      });
     } catch (err) {
       console.error('Failed to export PNG:', err);
+    } finally {
       setExporting(null);
     }
   };
@@ -123,12 +164,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
   const handleDownloadSource = () => {
     const code = graphToMermaid(nodes, edges, diagramType);
     const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `diagram-${diagramType}-${Date.now()}.mmd`;
-    link.click();
-    URL.revokeObjectURL(url);
+    triggerDownload(blob, `diagram-${diagramType}-${Date.now()}.mmd`);
   };
 
   return (

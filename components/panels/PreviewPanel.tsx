@@ -71,6 +71,7 @@ export function PreviewPanel({
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'loose',
+          htmlLabels: true,
           theme: 'base',
           themeVariables: {
             primaryColor: activeTokens.surface,
