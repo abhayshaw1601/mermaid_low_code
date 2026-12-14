@@ -46,13 +46,13 @@ export function LandingPage() {
   const trimmedQuery = searchQuery.trim().toLowerCase();
   const matchedTemplates = trimmedQuery
     ? DIAGRAM_TEMPLATES.filter((t) =>
-        `${t.title} ${t.category} ${t.diagramType}`.toLowerCase().includes(trimmedQuery)
-      ).slice(0, 3)
+      `${t.title} ${t.category} ${t.diagramType}`.toLowerCase().includes(trimmedQuery)
+    ).slice(0, 3)
     : [];
   const matchedIcons = trimmedQuery
     ? NODE_ICONS.filter((i) =>
-        `${i.label} ${i.description}`.toLowerCase().includes(trimmedQuery)
-      ).slice(0, 4)
+      `${i.label} ${i.description}`.toLowerCase().includes(trimmedQuery)
+    ).slice(0, 4)
     : [];
 
   const { scrollYProgress } = useScroll({
@@ -740,7 +740,7 @@ export function LandingPage() {
 
       <main className="relative z-10">
         {/* HERO OVER HAZY BACKGROUND */}
-        <section className="max-w-5xl mx-auto px-5 min-h-[calc(100svh-3.5rem)] py-12 flex flex-col items-center justify-center text-center space-y-5">
+        <section className="max-w-5xl mx-auto px-5 pt-36 pb-28 sm:pt-35 sm:pb-36 flex flex-col items-center justify-center text-center space-y-5">
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -787,7 +787,7 @@ export function LandingPage() {
         </section>
 
         {/* DUAL-TRACK ICON MARQUEE (No Heavy Header) */}
-        <section id="icons" className="relative py-12 sm:py-16">
+        <section id="icons" className="relative pt-4 pb-16 sm:pt-6 sm:pb-20">
           <div className="max-w-6xl mx-auto px-5">
             <div className="space-y-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)] py-1">
               {/* Track 1 */}
