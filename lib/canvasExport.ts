@@ -320,12 +320,7 @@ export function buildCanvasSvg(
     `<marker id="canvas-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">` +
     `<path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="${tokens.edge}" />` +
     `</marker>` +
-    `<pattern id="canvas-dots" width="24" height="24" patternUnits="userSpaceOnUse">` +
-    `<circle cx="12" cy="12" r="1.1" fill="${tokens.border}" />` +
-    `</pattern>` +
     `</defs>` +
-    `<rect x="${vbX}" y="${vbY}" width="${width}" height="${height}" fill="${tokens.bg}" />` +
-    `<rect x="${vbX}" y="${vbY}" width="${width}" height="${height}" fill="url(#canvas-dots)" />` +
     `<g>${edgeMarkups.join('')}</g>` +
     `<g>${nodeMarkups.join('')}</g>` +
     `</svg>`;
