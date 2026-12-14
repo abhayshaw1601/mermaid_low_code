@@ -12,22 +12,27 @@ export function EntityNode(props: NodeProps) {
     <BaseNode
       {...props}
       data={data}
-      className="rounded-md border border-[var(--border)] shadow-lg hover:border-[var(--accent)] overflow-hidden min-w-[150px]"
+      className="rounded-xl border border-[var(--border)] shadow-lg hover:border-[#e11d48] overflow-hidden min-w-[160px]"
     >
-      <div className="bg-[var(--surface-subtle)] border-b border-[var(--border)] px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)]">
+      <div className="bg-[#e11d48] px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-white">
         <Database size={13} weight="bold" />
-        <span className="font-mono">{data.label || 'ENTITY'}</span>
+        <span className="font-mono tracking-wide">{data.label || 'ENTITY'}</span>
       </div>
-      <div className="p-2 space-y-1 font-mono text-[11px] text-[var(--text-muted)] bg-[var(--surface)]">
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--text)]">id</span>
-          <span className="text-[10px] text-[var(--accent)] font-semibold">PK int</span>
+      <div className="p-2.5 space-y-1.5 font-mono text-[11px] text-[var(--text-muted)] bg-[var(--surface)]">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[var(--text)] font-medium">id</span>
+          <span className="flex items-center gap-1 text-[10px]">
+            <span>int</span>
+            <span className="px-1 rounded bg-[#e11d48]/15 text-[#e11d48] font-bold">
+              PK
+            </span>
+          </span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <span>name</span>
           <span className="text-[10px]">string</span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <span>created_at</span>
           <span className="text-[10px]">timestamp</span>
         </div>

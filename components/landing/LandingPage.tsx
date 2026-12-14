@@ -22,6 +22,7 @@ import {
   MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { NodeIcon } from '@/components/canvas/nodes/NodeIcon';
 import { NODE_ICONS } from '@/lib/nodeIcons';
 import { DIAGRAM_TEMPLATES } from '@/lib/templates';
@@ -481,27 +482,8 @@ export function LandingPage() {
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           {/* Left: Geometric Multi-Tone Mark + Brand + Inline Menu */}
           <div className="flex items-center gap-6 min-w-0">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <svg
-                width="20"
-                height="24"
-                viewBox="0 0 20 24"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <rect x="2" y="1" width="7.5" height="7" rx="3.5" fill="#e11d48" />
-                <rect x="10.5" y="1" width="7.5" height="7" rx="3.5" fill="#fb7185" />
-                <rect x="2" y="8.5" width="7.5" height="7" rx="3.5" fill="#f59e0b" />
-                <circle cx="14.25" cy="12" r="3.5" fill="#10b981" />
-                <path
-                  d="M2 19.5C2 17.567 3.567 16 5.5 16H9.5V19.5C9.5 21.433 7.933 23 6 23C3.791 23 2 21.433 2 19.5Z"
-                  fill="#e11d48"
-                />
-              </svg>
-              <span className="font-semibold text-[15px] tracking-tight text-[var(--text)] whitespace-nowrap">
-                Mermaid Studio
-              </span>
+            <Link href="/" className="shrink-0 hover:opacity-90 transition-opacity">
+              <BrandLogo />
             </Link>
 
             <nav

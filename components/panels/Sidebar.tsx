@@ -85,7 +85,7 @@ function RailButton({
         draggable ? 'active:cursor-grabbing' : ''
       } ${
         isActive
-          ? 'bg-[var(--surface-subtle)] text-[var(--text)] ring-1 ring-[var(--border)] shadow-xs'
+          ? 'bg-[#e11d48]/10 text-[#e11d48] ring-1 ring-[#e11d48]/40 shadow-xs'
           : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)]/70'
       }`}
     >
@@ -97,7 +97,7 @@ function RailButton({
         (shortcutAlign === 'bottom' ? (
           <span
             className={`absolute bottom-[3px] inset-x-0 text-center text-[7px] font-mono font-semibold leading-none tracking-tighter pointer-events-none ${
-              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]/75'
+              isActive ? 'text-[#e11d48]' : 'text-[var(--text-muted)]/75'
             }`}
           >
             {shortcut}
@@ -105,7 +105,7 @@ function RailButton({
         ) : (
           <span
             className={`absolute bottom-[3px] right-[4px] text-[8.5px] font-mono font-semibold leading-none tracking-tighter pointer-events-none ${
-              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]/75'
+              isActive ? 'text-[#e11d48]' : 'text-[var(--text-muted)]/75'
             }`}
           >
             {shortcut}
@@ -117,7 +117,7 @@ function RailButton({
         <span className="pointer-events-none absolute left-full ml-2.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[11px] font-medium text-[var(--text)] shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-100 z-50 flex items-center gap-1.5">
           <span>{label}</span>
           {shortcut && (
-            <kbd className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[9.5px] font-mono text-[var(--accent)]">
+            <kbd className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[9.5px] font-mono text-[#e11d48]">
               {shortcut}
             </kbd>
           )}
@@ -389,7 +389,7 @@ export function Sidebar({
                 onClick={() => onChangePopoverTab('shapes')}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   popoverTab === 'shapes'
-                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
+                    ? 'bg-[#e11d48]/10 text-[#e11d48] shadow-xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -402,7 +402,7 @@ export function Sidebar({
                 onClick={() => onChangePopoverTab('icons')}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   popoverTab === 'icons'
-                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
+                    ? 'bg-[#10b981]/10 text-[#10b981] shadow-xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -415,7 +415,7 @@ export function Sidebar({
                 onClick={() => onChangePopoverTab('elements')}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   popoverTab === 'elements'
-                    ? 'bg-[var(--surface-subtle)] text-[var(--accent)] shadow-xs'
+                    ? 'bg-[#e11d48]/10 text-[#e11d48] shadow-xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -481,9 +481,9 @@ export function Sidebar({
                         }
                         onMouseEnter={() => setHoveredShapeHint(item.description)}
                         onMouseLeave={() => setHoveredShapeHint(null)}
-                        className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-colors cursor-grab active:cursor-grabbing"
+                        className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 hover:border-[#10b981] hover:bg-[var(--surface)] transition-colors cursor-grab active:cursor-grabbing"
                       >
-                        <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--text)] shrink-0 transition-colors">
+                        <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[#10b981]/60 group-hover:text-[#10b981] flex items-center justify-center text-[var(--text)] shrink-0 transition-colors">
                           <NodeIcon icon={item.id} size={15} />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -519,18 +519,18 @@ export function Sidebar({
                         )}
                         onMouseEnter={() => setHoveredShapeHint(item.description)}
                         onMouseLeave={() => setHoveredShapeHint(null)}
-                        className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 hover:border-[var(--accent)] hover:bg-[var(--surface)] transition-all cursor-grab active:cursor-grabbing"
+                        className="group flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 hover:border-[#e11d48] hover:bg-[var(--surface)] transition-all cursor-grab active:cursor-grabbing"
                       >
-                        <div className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
+                        <div className="text-[var(--text-muted)] group-hover:text-[#e11d48] transition-colors">
                           <DotsSixVertical size={15} />
                         </div>
 
-                        <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] flex items-center justify-center text-[var(--text-muted)] shrink-0 transition-colors">
+                        <div className="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border)] group-hover:border-[#e11d48] group-hover:text-[#e11d48] flex items-center justify-center text-[var(--text-muted)] shrink-0 transition-colors">
                           {getShapeIcon(item.shape, 15)}
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-medium text-[var(--text)] group-hover:text-[var(--accent)] truncate transition-colors">
+                          <div className="text-xs font-medium text-[var(--text)] group-hover:text-[#e11d48] truncate transition-colors">
                             {item.label}
                           </div>
                           <p className="text-[10px] text-[var(--text-muted)] truncate font-mono">

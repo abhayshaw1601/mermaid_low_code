@@ -41,7 +41,7 @@ export default function ErrorBoundary({
         <div className="flex items-center gap-2 pt-2">
           <button
             onClick={() => reset()}
-            className="flex-1 py-2 px-3 rounded-lg bg-[var(--accent)] text-[var(--bg)] font-semibold text-xs hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-2 px-3 rounded-lg bg-[#e11d48] text-white font-semibold text-xs hover:bg-[#be123c] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <ArrowCounterClockwise size={15} weight="bold" />
             <span>Try Again</span>

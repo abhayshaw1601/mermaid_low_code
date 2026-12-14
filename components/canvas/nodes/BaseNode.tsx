@@ -16,13 +16,12 @@ interface BaseNodeProps extends NodeProps {
 
 const COLOR_SWATCHES = [
   { name: 'Default', value: '' },
-  { name: 'Cyan Dark', value: '#083344' },
-  { name: 'Emerald Dark', value: '#064e3b' },
-  { name: 'Amber Dark', value: '#451a03' },
-  { name: 'Rose Dark', value: '#4c0519' },
-  { name: 'Purple Dark', value: '#3b0764' },
-  { name: 'Blue Dark', value: '#172554' },
-  { name: 'Slate Dark', value: '#1e293b' },
+  { name: 'Crimson', value: '#4c0519' },
+  { name: 'Rose', value: '#881337' },
+  { name: 'Emerald', value: '#064e3b' },
+  { name: 'Amber', value: '#451a03' },
+  { name: 'Charcoal', value: '#18181b' },
+  { name: 'Zinc', value: '#27272a' },
 ];
 
 export function BaseNode({
@@ -123,7 +122,7 @@ export function BaseNode({
       }}
       className={`group relative min-w-[100px] transition-all duration-150 ${
         selected && !isTransparentShape
-          ? '!border-[var(--accent)] ring-2 ring-[var(--accent)]/60 shadow-lg'
+          ? '!border-[#e11d48] ring-2 ring-[#e11d48]/45 shadow-lg'
           : ''
       } ${className}`}
       style={{
@@ -135,25 +134,25 @@ export function BaseNode({
         type="target"
         position={Position.Top}
         id="top"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--accent)] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
       />
       <Handle
         type="source"
         position={Position.Right}
         id="right"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--accent)] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
       />
       <Handle
         type="source"
         position={Position.Bottom}
         id="bottom"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--accent)] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
       />
       <Handle
         type="target"
         position={Position.Left}
         id="left"
-        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[var(--accent)] hover:!scale-125 !transition-transform"
+        className="!w-2.5 !h-2.5 !border-2 !border-[var(--bg)] !bg-[#e11d48] hover:!scale-125 !transition-transform"
       />
 
       {/* Floating Toolbar on Hover / Selection */}

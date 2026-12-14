@@ -5,9 +5,8 @@ import {
   X,
   DownloadSimple,
   FileCode,
-  Image,
+  Image as ImageIcon,
   VectorTwo,
-  Check,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { graphToMermaid } from '@/lib/graphToMermaid';
@@ -171,7 +170,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
         {/* Header */}
         <div className="p-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface-subtle)]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)]">
+            <div className="w-8 h-8 rounded-lg bg-[#10b981]/10 border border-[#10b981]/25 flex items-center justify-center text-[#10b981]">
               <DownloadSimple size={18} weight="bold" />
             </div>
             <div>
@@ -198,10 +197,10 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
           <button
             onClick={handleDownloadSvg}
             disabled={exporting === 'svg'}
-            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-left transition-all group"
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#10b981] text-left transition-all group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[#10b981] flex items-center justify-center text-[#10b981] transition-colors">
                 <VectorTwo size={18} weight="bold" />
               </div>
               <div>
@@ -209,11 +208,11 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                   Vector SVG (.svg)
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)]">
-                  Scalable vector graphics, perfect for web, print & Figma
+                  Scalable vector graphics, perfect for web, print &amp; Figma
                 </div>
               </div>
             </div>
-            <span className="text-xs font-mono text-[var(--accent)]">
+            <span className="text-xs font-mono text-[#10b981] font-semibold">
               {exporting === 'svg' ? 'Exporting...' : 'Save'}
             </span>
           </button>
@@ -222,22 +221,22 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
           <button
             onClick={handleDownloadPng}
             disabled={exporting === 'png'}
-            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-left transition-all group"
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#e11d48] text-left transition-all group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-colors">
-                <Image size={18} weight="bold" />
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[#e11d48] flex items-center justify-center text-[#e11d48] transition-colors">
+                <ImageIcon size={18} weight="bold" />
               </div>
               <div>
                 <div className="text-xs font-semibold text-[var(--text)]">
                   High-Res PNG (.png)
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)]">
-                  2x resolution crisp raster image for slides & Slack
+                  2x resolution crisp raster image for slides &amp; Slack
                 </div>
               </div>
             </div>
-            <span className="text-xs font-mono text-[var(--accent)]">
+            <span className="text-xs font-mono text-[#e11d48] font-semibold">
               {exporting === 'png' ? 'Rendering...' : 'Save'}
             </span>
           </button>
@@ -245,10 +244,10 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
           {/* MMD Source Button */}
           <button
             onClick={handleDownloadSource}
-            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-left transition-all group"
+            className="w-full flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[#f59e0b] text-left transition-all group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] group-hover:border-[#f59e0b] flex items-center justify-center text-[#f59e0b] transition-colors">
                 <FileCode size={18} weight="bold" />
               </div>
               <div>
@@ -260,7 +259,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                 </div>
               </div>
             </div>
-            <span className="text-xs font-mono text-[var(--accent)]">Save</span>
+            <span className="text-xs font-mono text-[#f59e0b] font-semibold">Save</span>
           </button>
         </div>
 

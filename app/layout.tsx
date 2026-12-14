@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Mermaid Studio — Low-Code Visual Canvas Editor',
+  title: 'Mermaid Studio — Visual Architecture & Diagram Editor',
   description:
-    'Visual drag-and-drop canvas editor for Mermaid diagrams with bidirectional code sync, Dagre auto-layout, 7-theme palette engine, and vector SVG/PNG export.',
+    'Visual drag-and-drop canvas editor for Mermaid diagrams with bidirectional code sync, Dagre auto-layout, 32 infrastructure icons, and transparent SVG/PNG export.',
   keywords: [
     'mermaid',
     'mermaid-js',
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Mermaid Studio' }],
   icons: {
-    icon: '/favicon.ico',
+    icon: '/icon.svg',
   },
 };
 
@@ -57,7 +57,7 @@ export default function RootLayout({
       <head>
         <ThemeScriptInject />
       </head>
-      <body className="min-h-full w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--accent)]/20">
+      <body className="min-h-full w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] selection:bg-[#e11d48]/20">
         {children}
       </body>
     </html>

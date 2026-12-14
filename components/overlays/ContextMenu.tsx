@@ -31,12 +31,11 @@ interface ContextMenuProps {
 
 const PRESET_COLORS = [
   { name: 'Default', value: '' },
-  { name: 'Cyan', value: 'rgba(34, 211, 238, 0.15)' },
-  { name: 'Emerald', value: 'rgba(52, 211, 153, 0.15)' },
-  { name: 'Amber', value: 'rgba(251, 191, 36, 0.15)' },
-  { name: 'Rose', value: 'rgba(244, 63, 94, 0.15)' },
-  { name: 'Purple', value: 'rgba(168, 85, 247, 0.15)' },
-  { name: 'Blue', value: 'rgba(59, 130, 246, 0.15)' },
+  { name: 'Crimson', value: 'rgba(225, 29, 72, 0.16)' },
+  { name: 'Emerald', value: 'rgba(16, 185, 129, 0.16)' },
+  { name: 'Amber', value: 'rgba(245, 158, 11, 0.16)' },
+  { name: 'Coral', value: 'rgba(251, 113, 133, 0.16)' },
+  { name: 'Zinc', value: 'rgba(113, 113, 122, 0.16)' },
 ];
 
 export function ContextMenu({ menu, onClose, onFitView, onOpenTemplates }: ContextMenuProps) {
