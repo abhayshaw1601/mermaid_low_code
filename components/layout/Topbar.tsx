@@ -161,15 +161,17 @@ export function Topbar({
         <div className="h-4 w-px bg-[var(--border)] mx-0.5" />
 
         <button
+          type="button"
           onClick={onToggleSnapToGrid}
+          aria-pressed={snapToGrid}
           title="Toggle Grid Snap (G)"
-          className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors ${
+          className={`px-2 py-1 rounded text-xs flex items-center gap-1 border transition-colors cursor-pointer ${
             snapToGrid
-              ? 'bg-[var(--border)] text-[var(--accent)] font-medium'
-              : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)]'
+              ? 'bg-[var(--surface)] border-[var(--accent)] text-[var(--text)] font-medium shadow-xs'
+              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)]'
           }`}
         >
-          <GridFour size={15} />
+          <GridFour size={15} weight={snapToGrid ? 'fill' : 'regular'} />
           <span className="hidden sm:inline">Snap</span>
         </button>
 

@@ -212,10 +212,16 @@ export function CanvasShell({
         if (!reactFlowInstance.current) return;
 
         // Convert viewport coordinates to flow graph canvas coordinates
-        const position = reactFlowInstance.current.screenToFlowPosition({
+        const rawPosition = reactFlowInstance.current.screenToFlowPosition({
           x: event.clientX,
           y: event.clientY,
         });
+        const position = snapToGrid
+          ? {
+              x: Math.round(rawPosition.x / 16) * 16,
+              y: Math.round(rawPosition.y / 16) * 16,
+            }
+          : rawPosition;
 
         const newNodeId = `node_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 5)}`;
         const newNode: CustomNode = {
@@ -236,7 +242,7 @@ export function CanvasShell({
         console.error('Failed to parse dropped node item:', err);
       }
     },
-    [addNode, setSelectedNodeId]
+    [addNode, setSelectedNodeId, snapToGrid]
   );
 
   return (
@@ -275,8 +281,8 @@ export function CanvasShell({
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={24}
-          size={1.5}
+          gap={snapToGrid ? 16 : 24}
+          size={snapToGrid ? 1.5 : 1.3}
           color="var(--border)"
         />
 

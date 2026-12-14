@@ -6,10 +6,7 @@ import {
   Copy,
   Check,
   X,
-  Sparkle,
-  ArrowClockwise,
   WarningCircle,
-  CaretRight,
 } from '@phosphor-icons/react';
 
 interface CodePanelProps {
@@ -48,11 +45,6 @@ export function CodePanel({
     const val = e.target.value;
     setLocalCode(val);
     onChange(val);
-  };
-
-  const handleInsertTemplate = (template: string) => {
-    setLocalCode(template);
-    onChange(template);
   };
 
   const lineCount = localCode.split('\n').length;
@@ -135,38 +127,6 @@ export function CodePanel({
           spellCheck={false}
           className="flex-1 p-3 bg-transparent text-[var(--text)] outline-none resize-none overflow-y-auto leading-5 font-mono text-xs selection:bg-[var(--accent)]/20"
         />
-      </div>
-
-      {/* Quick Templates Drawer */}
-      <div className="p-2.5 border-t border-[var(--border)] bg-[var(--surface-subtle)] space-y-1.5">
-        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-          <span>Starters</span>
-          <span className="font-mono text-[9px]">Click to replace</span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-1.5">
-          <button
-            onClick={() =>
-              handleInsertTemplate(
-                `flowchart TD\n  Start(["User Sign In"])\n  Auth{"Valid Token?"}\n  Success["Dashboard Access"]\n  Prompt["Show Login Modal"]\n\n  Start --> Auth\n  Auth -->|"Yes"| Success\n  Auth -->|"No"| Prompt\n  Prompt --> Start`
-              )
-            }
-            className="p-1.5 text-left rounded border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[11px] text-[var(--text)] transition-colors truncate"
-          >
-            Authentication Flow
-          </button>
-
-          <button
-            onClick={() =>
-              handleInsertTemplate(
-                `flowchart TD\n  Client["Browser Client"]\n  Gateway["API Gateway"]\n  ServiceA["Auth Service"]\n  ServiceB["Billing Service"]\n  DB[("PostgreSQL DB")]\n\n  Client --> Gateway\n  Gateway --> ServiceA\n  Gateway --> ServiceB\n  ServiceA --> DB\n  ServiceB --> DB`
-              )
-            }
-            className="p-1.5 text-left rounded border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[11px] text-[var(--text)] transition-colors truncate"
-          >
-            Microservices Map
-          </button>
-        </div>
       </div>
     </aside>
   );

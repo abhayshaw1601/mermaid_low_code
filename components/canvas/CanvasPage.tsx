@@ -130,13 +130,20 @@ export function CanvasPage() {
       const id = `node_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
       const currentCount = useGraphStore.getState().nodes.length;
       const offset = (currentCount % 6) * 35;
+      const rawX = 240 + offset;
+      const rawY = 140 + offset;
       const newNode: CustomNode = {
         id,
         type: shape,
-        position: {
-          x: 240 + offset,
-          y: 140 + offset,
-        },
+        position: snapToGrid
+          ? {
+              x: Math.round(rawX / 16) * 16,
+              y: Math.round(rawY / 16) * 16,
+            }
+          : {
+              x: rawX,
+              y: rawY,
+            },
         data: {
           label: icon ? label : `${label} ${currentCount + 1}`,
           shape,
@@ -146,7 +153,7 @@ export function CanvasPage() {
       };
       addNode(newNode);
     },
-    [addNode, diagramType]
+    [addNode, diagramType, snapToGrid]
   );
 
   const handleAutoLayout = useCallback(() => {
