@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useStore } from 'zustand';
 import {
   ArrowUUpLeft,
   ArrowUUpRight,
@@ -11,15 +12,12 @@ import {
   CaretDown,
   Code,
   Eye,
-  MagicWand,
   ShareNetwork,
   DownloadSimple,
   Question,
-  SquaresFour,
 } from '@phosphor-icons/react';
 import { useGraphStore } from '@/stores/useGraphStore';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
-import { applyDagreLayout } from '@/lib/dagre';
 import type { DiagramType } from '@/types/graph';
 
 interface TopbarProps {
@@ -29,7 +27,6 @@ interface TopbarProps {
   onOpenShareModal: () => void;
   onOpenExportModal: () => void;
   onOpenShortcutsModal: () => void;
-  onOpenTemplatesModal?: () => void;
   isCodeOpen: boolean;
   onToggleCode: () => void;
   isPreviewOpen: boolean;
@@ -43,20 +40,20 @@ export function Topbar({
   onOpenShareModal,
   onOpenExportModal,
   onOpenShortcutsModal,
-  onOpenTemplatesModal,
   isCodeOpen,
   onToggleCode,
   isPreviewOpen,
   onTogglePreview,
 }: TopbarProps) {
-  const { diagramType, setDiagramType, resetGraph, nodes, edges, setNodes } = useGraphStore();
+  const { diagramType, setDiagramType, resetGraph } = useGraphStore();
   const [diagramDropdownOpen, setDiagramDropdownOpen] = useState(false);
   const diagramMenuRef = useRef<HTMLDivElement>(null);
 
-  // Undo / Redo from temporal store
-  const temporalStore = (useGraphStore as unknown as { temporal?: { getState: () => { undo: () => void; redo: () => void; pastStates: unknown[]; futureStates: unknown[] } } }).temporal;
-  const canUndo = temporalStore ? temporalStore.getState().pastStates.length > 0 : false;
-  const canRedo = temporalStore ? temporalStore.getState().futureStates.length > 0 : false;
+  // Reactive Undo / Redo from temporal store
+  const canUndo = useStore(useGraphStore.temporal, (s) => s.pastStates.length > 0);
+  const canRedo = useStore(useGraphStore.temporal, (s) => s.futureStates.length > 0);
+  const undo = () => useGraphStore.temporal.getState().undo();
+  const redo = () => useGraphStore.temporal.getState().redo();
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -67,11 +64,6 @@ export function Topbar({
     window.addEventListener('mousedown', handleClickOutside);
     return () => window.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleAutoLayout = () => {
-    const arranged = applyDagreLayout(nodes, edges, 'TB');
-    setNodes(arranged);
-  };
 
   const diagramLabels: Record<DiagramType, string> = {
     flowchart: 'Flowchart',
@@ -140,10 +132,10 @@ export function Topbar({
         </div>
       </div>
 
-      {/* Middle: Canvas Actions & Auto-Layout */}
+      {/* Middle: Canvas Actions */}
       <div className="flex items-center gap-1 bg-[var(--surface-subtle)] p-1 rounded-lg border border-[var(--border)]">
         <button
-          onClick={() => temporalStore?.getState().undo()}
+          onClick={undo}
           disabled={!canUndo}
           title="Undo (Ctrl+Z)"
           className={`p-1.5 rounded text-xs flex items-center gap-1 transition-colors ${
@@ -156,7 +148,7 @@ export function Topbar({
         </button>
 
         <button
-          onClick={() => temporalStore?.getState().redo()}
+          onClick={redo}
           disabled={!canRedo}
           title="Redo (Ctrl+Shift+Z)"
           className={`p-1.5 rounded text-xs flex items-center gap-1 transition-colors ${
@@ -170,19 +162,9 @@ export function Topbar({
 
         <div className="h-4 w-px bg-[var(--border)] mx-0.5" />
 
-        {/* Auto-Layout button */}
-        <button
-          onClick={handleAutoLayout}
-          title="Auto-Layout Graph (Dagre TB)"
-          className="px-2 py-1 rounded text-xs flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
-        >
-          <MagicWand size={15} />
-          <span className="hidden sm:inline">Layout</span>
-        </button>
-
         <button
           onClick={onToggleSnapToGrid}
-          title="Toggle Grid Snap"
+          title="Toggle Grid Snap (G)"
           className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors ${
             snapToGrid
               ? 'bg-[var(--border)] text-[var(--accent)] font-medium'
@@ -206,20 +188,8 @@ export function Topbar({
         </button>
       </div>
 
-      {/* Right Controls: Templates, Share, Export, Code/Preview Toggles, Theme Switcher, Help */}
+      {/* Right Controls: Export, Share, Code/Preview Toggles, Theme Switcher, Help */}
       <div className="flex items-center gap-2">
-        {/* Templates Gallery Button */}
-        {onOpenTemplatesModal && (
-          <button
-            onClick={onOpenTemplatesModal}
-            title="Browse 10 Architecture & Flowchart Templates"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
-          >
-            <SquaresFour size={14} className="text-[var(--accent)]" weight="bold" />
-            <span className="hidden sm:inline">Templates</span>
-          </button>
-        )}
-
         {/* Export Button */}
         <button
           onClick={onOpenExportModal}

@@ -239,6 +239,17 @@ export function CanvasPage() {
         } else if (selectedEdgeId) {
           removeEdge(selectedEdgeId);
         }
+      } else if (mod && key === 'z') {
+        e.preventDefault();
+        const temporalState = useGraphStore.temporal.getState();
+        if (e.shiftKey) {
+          temporalState.redo();
+        } else {
+          temporalState.undo();
+        }
+      } else if (mod && key === 'y') {
+        e.preventDefault();
+        useGraphStore.temporal.getState().redo();
       } else if (mod && key === 'd' && selectedNodeId) {
         e.preventDefault();
         const targetNode = nodes.find((n) => n.id === selectedNodeId);
@@ -328,7 +339,6 @@ export function CanvasPage() {
         onOpenShareModal={() => setShareModalOpen(true)}
         onOpenExportModal={() => setExportModalOpen(true)}
         onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
-        onOpenTemplatesModal={() => setTemplatesModalOpen(true)}
         isCodeOpen={isCodeOpen}
         onToggleCode={() => setIsCodeOpen(!isCodeOpen)}
         isPreviewOpen={isPreviewOpen}

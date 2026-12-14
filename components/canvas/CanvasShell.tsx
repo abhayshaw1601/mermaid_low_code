@@ -12,7 +12,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
-import { Plus, ArrowsIn, Sparkle, SquaresFour, ArrowUpRight, X } from '@phosphor-icons/react';
+import { Plus, Sparkle, SquaresFour, ArrowUpRight, X } from '@phosphor-icons/react';
 import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
 import { nodeTypes } from './nodes';
 import { edgeTypes } from './edges';
@@ -263,35 +263,6 @@ export function CanvasShell({
             </div>
           </Panel>
         )}
-
-        {/* Quick action floating pill on canvas */}
-        <Panel position="top-right" className="m-4 flex items-center gap-2">
-          <button
-            onClick={onOpenTemplates}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] shadow-lg hover:shadow-[var(--accent)]/10 transition-all cursor-pointer"
-            title="Browse Diagram Templates"
-          >
-            <SquaresFour size={14} className="text-[var(--accent)]" weight="bold" />
-            <span>Templates</span>
-          </button>
-
-          <button
-            onClick={onAddQuickNode}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-medium text-[var(--text)] shadow-lg hover:shadow-[var(--accent)]/10 transition-all cursor-pointer"
-          >
-            <Plus size={14} className="text-[var(--accent)]" weight="bold" />
-            <span>Add Node</span>
-          </button>
-
-          <button
-            onClick={() => reactFlowInstance.current?.fitView({ duration: 400, padding: 0.25 })}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border)] text-xs text-[var(--text-muted)] hover:text-[var(--text)] shadow-lg transition-colors cursor-pointer"
-            title="Fit View"
-          >
-            <ArrowsIn size={15} />
-            <span className="hidden sm:inline">Fit</span>
-          </button>
-        </Panel>
 
         {/* Empty Canvas Callout */}
         {nodes.length === 0 && (

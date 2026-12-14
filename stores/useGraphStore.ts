@@ -93,134 +93,196 @@ export interface GraphState {
 
 export const useGraphStore = create<GraphState>()(
   temporal(
-    (set, get) => ({
-      nodes: INITIAL_NODES,
-      edges: INITIAL_EDGES,
-      diagramType: 'flowchart',
-      selectedNodeId: null,
-      selectedEdgeId: null,
+    (set, get) => {
+      let isDraggingNode = false;
 
-      setNodes: (nodes) => set({ nodes }),
-      setEdges: (edges) => set({ edges }),
-      setDiagramType: (diagramType) => set({ diagramType }),
-      setSelectedNodeId: (id) => set({ selectedNodeId: id, selectedEdgeId: id ? null : get().selectedEdgeId }),
-      setSelectedEdgeId: (id) => set({ selectedEdgeId: id, selectedNodeId: id ? null : get().selectedNodeId }),
+      return {
+        nodes: INITIAL_NODES,
+        edges: INITIAL_EDGES,
+        diagramType: 'flowchart',
+        selectedNodeId: null,
+        selectedEdgeId: null,
 
-      onNodesChange: (changes) => {
-        set({
-          nodes: applyNodeChanges(changes, get().nodes),
-        });
-      },
+        setNodes: (nodes) => set({ nodes }),
+        setEdges: (edges) => set({ edges }),
+        setDiagramType: (diagramType) => set({ diagramType }),
+        setSelectedNodeId: (id) =>
+          set({ selectedNodeId: id, selectedEdgeId: id ? null : get().selectedEdgeId }),
+        setSelectedEdgeId: (id) =>
+          set({ selectedEdgeId: id, selectedNodeId: id ? null : get().selectedNodeId }),
 
-      onEdgesChange: (changes) => {
-        set({
-          edges: applyEdgeChanges(changes, get().edges),
-        });
-      },
+        onNodesChange: (changes) => {
+          const temporalApi = useGraphStore.temporal.getState();
+          const hasDragStartOrMove = changes.some(
+            (c) => c.type === 'position' && c.dragging === true
+          );
+          const hasDragEnd = changes.some(
+            (c) => c.type === 'position' && c.dragging === false
+          );
+          const isUiOnly = changes.every(
+            (c) => c.type === 'select' || c.type === 'dimensions'
+          );
 
-      onConnect: (connection: Connection) => {
-        set({
-          edges: addEdge(
-            {
-              ...connection,
-              type: 'custom',
-              animated: false,
-              data: { style: 'solid', arrowType: 'arrow' },
-            },
-            get().edges
-          ),
-        });
-      },
-
-      addNode: (node) => {
-        set({ nodes: [...get().nodes, node] });
-      },
-
-      updateNodeData: (id, partialData) => {
-        set({
-          nodes: get().nodes.map((node) => {
-            if (node.id === id) {
-              return {
-                ...node,
-                data: {
-                  ...node.data,
-                  ...partialData,
-                },
-              };
+          if (hasDragStartOrMove) {
+            if (!isDraggingNode) {
+              isDraggingNode = true;
+              set({ nodes: applyNodeChanges(changes, get().nodes) });
+              temporalApi.pause();
+            } else {
+              set({ nodes: applyNodeChanges(changes, get().nodes) });
             }
-            return node;
-          }),
-        });
-      },
+            return;
+          }
 
-      removeNode: (id) => {
-        set({
-          nodes: get().nodes.filter((node) => node.id !== id),
-          edges: get().edges.filter(
-            (edge) => edge.source !== id && edge.target !== id
-          ),
-          selectedNodeId: get().selectedNodeId === id ? null : get().selectedNodeId,
-        });
-      },
+          if (hasDragEnd) {
+            isDraggingNode = false;
+            set({ nodes: applyNodeChanges(changes, get().nodes) });
+            temporalApi.resume();
+            return;
+          }
 
-      removeEdge: (id) => {
-        set({
-          edges: get().edges.filter((e) => e.id !== id),
-          selectedEdgeId: get().selectedEdgeId === id ? null : get().selectedEdgeId,
-        });
-      },
+          if (isUiOnly) {
+            const wasTracking = temporalApi.isTracking;
+            if (wasTracking) temporalApi.pause();
+            set({ nodes: applyNodeChanges(changes, get().nodes) });
+            if (wasTracking) temporalApi.resume();
+            return;
+          }
 
-      updateEdgeLabel: (id, label) => {
-        const trimmed = label.trim();
-        set({
-          edges: get().edges.map((e) => {
-            if (e.id === id) {
-              return {
-                ...e,
-                label: trimmed || undefined,
-                data: {
-                  ...e.data,
-                  style: e.data?.style || 'solid',
-                  arrowType: e.data?.arrowType || 'arrow',
+          set({
+            nodes: applyNodeChanges(changes, get().nodes),
+          });
+        },
+
+        onEdgesChange: (changes) => {
+          const isUiOnly = changes.every((c) => c.type === 'select');
+          if (isUiOnly) {
+            const temporalApi = useGraphStore.temporal.getState();
+            const wasTracking = temporalApi.isTracking;
+            if (wasTracking) temporalApi.pause();
+            set({ edges: applyEdgeChanges(changes, get().edges) });
+            if (wasTracking) temporalApi.resume();
+            return;
+          }
+
+          set({
+            edges: applyEdgeChanges(changes, get().edges),
+          });
+        },
+
+        onConnect: (connection: Connection) => {
+          set({
+            edges: addEdge(
+              {
+                ...connection,
+                type: 'custom',
+                animated: false,
+                data: { style: 'solid', arrowType: 'arrow' },
+              },
+              get().edges
+            ),
+          });
+        },
+
+        addNode: (node) => {
+          set({ nodes: [...get().nodes, node] });
+        },
+
+        updateNodeData: (id, partialData) => {
+          set({
+            nodes: get().nodes.map((node) => {
+              if (node.id === id) {
+                return {
+                  ...node,
+                  data: {
+                    ...node.data,
+                    ...partialData,
+                  },
+                };
+              }
+              return node;
+            }),
+          });
+        },
+
+        removeNode: (id) => {
+          set({
+            nodes: get().nodes.filter((node) => node.id !== id),
+            edges: get().edges.filter(
+              (edge) => edge.source !== id && edge.target !== id
+            ),
+            selectedNodeId: get().selectedNodeId === id ? null : get().selectedNodeId,
+          });
+        },
+
+        removeEdge: (id) => {
+          set({
+            edges: get().edges.filter((e) => e.id !== id),
+            selectedEdgeId: get().selectedEdgeId === id ? null : get().selectedEdgeId,
+          });
+        },
+
+        updateEdgeLabel: (id, label) => {
+          const trimmed = label.trim();
+          set({
+            edges: get().edges.map((e) => {
+              if (e.id === id) {
+                return {
+                  ...e,
                   label: trimmed || undefined,
-                },
-              };
-            }
-            return e;
-          }),
-        });
-      },
+                  data: {
+                    ...e.data,
+                    style: e.data?.style || 'solid',
+                    arrowType: e.data?.arrowType || 'arrow',
+                    label: trimmed || undefined,
+                  },
+                };
+              }
+              return e;
+            }),
+          });
+        },
 
-      updateEdgeStyle: (id, style) => {
-        set({
-          edges: get().edges.map((e) => {
-            if (e.id === id) {
-              return {
-                ...e,
-                animated: style === 'dashed',
-                data: {
-                  ...e.data,
-                  arrowType: e.data?.arrowType || 'arrow',
-                  style,
-                },
-              };
-            }
-            return e;
-          }),
-        });
-      },
+        updateEdgeStyle: (id, style) => {
+          set({
+            edges: get().edges.map((e) => {
+              if (e.id === id) {
+                return {
+                  ...e,
+                  animated: style === 'dashed',
+                  data: {
+                    ...e.data,
+                    arrowType: e.data?.arrowType || 'arrow',
+                    style,
+                  },
+                };
+              }
+              return e;
+            }),
+          });
+        },
 
-      resetGraph: () => {
-        set({
-          nodes: [],
-          edges: [],
-          selectedNodeId: null,
-          selectedEdgeId: null,
-        });
-      },
-    }),
+        resetGraph: () => {
+          set({
+            nodes: [],
+            edges: [],
+            selectedNodeId: null,
+            selectedEdgeId: null,
+          });
+        },
+      };
+    },
     {
       limit: 100,
+      partialize: (state) => ({
+        nodes: state.nodes,
+        edges: state.edges,
+        diagramType: state.diagramType,
+      }),
+      equality: (pastState, currentState) =>
+        pastState.nodes === currentState.nodes &&
+        pastState.edges === currentState.edges &&
+        pastState.diagramType === currentState.diagramType,
     }
   )
 );
