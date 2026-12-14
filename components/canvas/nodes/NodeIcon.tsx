@@ -13,7 +13,6 @@ import {
   Cloud,
   Lightning,
   ShieldCheck,
-  Cube,
   Globe,
   Folder,
   WebhooksLogo,
@@ -96,7 +95,25 @@ export function NodeIcon({ icon, size = 16, className = '' }: NodeIconProps) {
     case 'auth':
       return <ShieldCheck size={size} className={className} />;
     case 'container':
-      return <Cube size={size} className={className} />;
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <line x1="7.5" y1="9.25" x2="7.5" y2="14.75" />
+          <line x1="12" y1="9.25" x2="12" y2="14.75" />
+          <line x1="16.5" y1="9.25" x2="16.5" y2="14.75" />
+        </svg>
+      );
     case 'cdn':
       return <Globe size={size} className={className} />;
     case 'storage':

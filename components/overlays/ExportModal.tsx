@@ -13,6 +13,7 @@ import { useGraphStore } from '@/stores/useGraphStore';
 import { graphToMermaid } from '@/lib/graphToMermaid';
 import { useThemeStore } from '@/stores/useThemeStore';
 import { THEMES } from '@/lib/themes';
+import { getMermaid } from '@/lib/mermaidClient';
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -27,7 +28,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
   if (!isOpen) return null;
 
   const getSvgString = async (options?: { htmlLabels?: boolean }): Promise<string> => {
-    const mermaid = (await import('mermaid')).default;
+    const mermaid = await getMermaid();
     const code = graphToMermaid(nodes, edges, diagramType);
     const activeTokens = THEMES[theme] || THEMES.dark;
 

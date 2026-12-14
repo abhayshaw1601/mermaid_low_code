@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import { useThemeStore } from '@/stores/useThemeStore';
 import { THEMES } from '@/lib/themes';
+import { getMermaid } from '@/lib/mermaidClient';
 
 interface PreviewPanelProps {
   code: string;
@@ -61,7 +62,7 @@ export function PreviewPanel({
     let isMounted = true;
     const timeoutId = setTimeout(async () => {
       try {
-        const mermaid = (await import('mermaid')).default;
+        const mermaid = await getMermaid();
 
         const activeTokens = THEMES[theme] || THEMES.dark;
 
