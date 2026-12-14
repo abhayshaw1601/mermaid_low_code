@@ -12,6 +12,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/stores/useGraphStore';
+import { useThemeStore } from '@/stores/useThemeStore';
 import { Plus, Sparkle, SquaresFour, ArrowUpRight, X } from '@phosphor-icons/react';
 import type { CustomNode, CustomEdge, NodeShape, DiagramType } from '@/types/graph';
 import { nodeTypes } from './nodes';
@@ -47,6 +48,7 @@ export function CanvasShell({
     setSelectedEdgeId,
   } = useGraphStore();
 
+  const { theme } = useThemeStore();
   const [pendingSourceId, setPendingSourceId] = useState<string | null>(null);
   const effectivePendingSourceId = activeTool === 'connect' ? pendingSourceId : null;
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({
@@ -237,7 +239,7 @@ export function CanvasShell({
 
         <MiniMap
           nodeColor={() => 'var(--accent)'}
-          maskColor="rgba(0, 0, 0, 0.65)"
+          maskColor={theme === 'light' ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 0, 0, 0.6)'}
           className="m-4 !border !border-[var(--border)] !bg-[var(--surface)] rounded-lg shadow-xl"
           zoomable
           pannable

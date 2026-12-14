@@ -39,7 +39,7 @@ export function PreviewPanel({
   isMaximized = false,
   onToggleMaximize,
 }: PreviewPanelProps) {
-  const { theme, customTokens } = useThemeStore();
+  const { theme } = useThemeStore();
   const [svgHtml, setSvgHtml] = useState<string>('');
   const [renderError, setRenderError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -63,10 +63,7 @@ export function PreviewPanel({
       try {
         const mermaid = (await import('mermaid')).default;
 
-        const activeTokens =
-          theme === 'custom'
-            ? customTokens
-            : THEMES[theme as keyof typeof THEMES] || THEMES['dark-tech'];
+        const activeTokens = THEMES[theme] || THEMES.dark;
 
         mermaid.initialize({
           startOnLoad: false,
@@ -112,7 +109,7 @@ export function PreviewPanel({
       isMounted = false;
       clearTimeout(timeoutId);
     };
-  }, [code, theme, customTokens, isOpen, onParseError]);
+  }, [code, theme, isOpen, onParseError]);
 
   if (!isOpen) return null;
 

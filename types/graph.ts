@@ -41,12 +41,4 @@ export interface ThemeTokens {
   edge: string;
 }
 
-export type ThemeName =
-  | 'dark-tech'
-  | 'midnight-forest'
-  | 'arctic'
-  | 'sunset'
-  | 'monochrome'
-  | 'cobalt'
-  | 'rose'
-  | 'custom';
+export type ThemeName = 'dark' | 'light';

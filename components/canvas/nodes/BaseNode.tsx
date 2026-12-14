@@ -106,13 +106,19 @@ export function BaseNode({
     addNode(duplicated);
   };
 
+  const isTransparentShape = className.includes('!bg-transparent');
+
   return (
     <div
       onDoubleClick={(e) => {
         e.stopPropagation();
         setIsEditing(true);
       }}
-      className={`group relative min-w-[120px] transition-all duration-150 ${className}`}
+      className={`group relative min-w-[100px] transition-all duration-150 ${
+        selected && !isTransparentShape
+          ? '!border-[var(--accent)] ring-2 ring-[var(--accent)]/60 shadow-lg'
+          : ''
+      } ${className}`}
       style={{
         backgroundColor: data.color || 'var(--surface)',
       }}

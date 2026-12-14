@@ -23,7 +23,6 @@ import type { DiagramType } from '@/types/graph';
 interface TopbarProps {
   snapToGrid: boolean;
   onToggleSnapToGrid: () => void;
-  onOpenCustomModal: () => void;
   onOpenShareModal: () => void;
   onOpenExportModal: () => void;
   onOpenShortcutsModal: () => void;
@@ -36,7 +35,6 @@ interface TopbarProps {
 export function Topbar({
   snapToGrid,
   onToggleSnapToGrid,
-  onOpenCustomModal,
   onOpenShareModal,
   onOpenExportModal,
   onOpenShortcutsModal,
@@ -242,7 +240,7 @@ export function Topbar({
 
         <div className="h-5 w-px bg-[var(--border)] mx-0.5" />
 
-        <ThemeSwitcher onOpenCustomModal={onOpenCustomModal} />
+        <ThemeSwitcher />
 
         {/* Keyboard Shortcuts Help */}
         <button

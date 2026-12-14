@@ -21,7 +21,7 @@ interface ExportModalProps {
 
 export function ExportModal({ isOpen, onClose }: ExportModalProps) {
   const { nodes, edges, diagramType } = useGraphStore();
-  const { theme, customTokens } = useThemeStore();
+  const { theme } = useThemeStore();
   const [exporting, setExporting] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -29,10 +29,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
   const getSvgString = async (options?: { htmlLabels?: boolean }): Promise<string> => {
     const mermaid = (await import('mermaid')).default;
     const code = graphToMermaid(nodes, edges, diagramType);
-    const activeTokens =
-      theme === 'custom'
-        ? customTokens
-        : THEMES[theme as keyof typeof THEMES] || THEMES['dark-tech'];
+    const activeTokens = THEMES[theme] || THEMES.dark;
 
     mermaid.initialize({
       startOnLoad: false,

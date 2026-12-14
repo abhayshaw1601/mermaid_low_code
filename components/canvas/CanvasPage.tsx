@@ -7,7 +7,6 @@ import { Sidebar, type CanvasTool, type SidebarPopoverTab } from '@/components/p
 import { CanvasShell } from '@/components/canvas/CanvasShell';
 import { CodePanel } from '@/components/panels/CodePanel';
 import { PreviewPanel } from '@/components/panels/PreviewPanel';
-import { CustomThemeModal } from '@/components/theme/CustomThemeModal';
 import { ShortcutsModal } from '@/components/overlays/ShortcutsModal';
 import { ExportModal } from '@/components/overlays/ExportModal';
 import { ShareModal } from '@/components/overlays/ShareModal';
@@ -21,7 +20,6 @@ import type { NodeShape, CustomNode, DiagramType } from '@/types/graph';
 
 export function CanvasPage() {
   const [snapToGrid, setSnapToGrid] = useState(false);
-  const [customThemeModalOpen, setCustomThemeModalOpen] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -219,7 +217,6 @@ export function CanvasPage() {
 
       if (e.key === 'Escape') {
         setShortcutsModalOpen(false);
-        setCustomThemeModalOpen(false);
         setExportModalOpen(false);
         setShareModalOpen(false);
         setTemplatesModalOpen(false);
@@ -335,7 +332,6 @@ export function CanvasPage() {
       <Topbar
         snapToGrid={snapToGrid}
         onToggleSnapToGrid={() => setSnapToGrid(!snapToGrid)}
-        onOpenCustomModal={() => setCustomThemeModalOpen(true)}
         onOpenShareModal={() => setShareModalOpen(true)}
         onOpenExportModal={() => setExportModalOpen(true)}
         onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
@@ -418,11 +414,6 @@ export function CanvasPage() {
       <TemplatesModal
         isOpen={templatesModalOpen}
         onClose={() => setTemplatesModalOpen(false)}
-      />
-
-      <CustomThemeModal
-        isOpen={customThemeModalOpen}
-        onClose={() => setCustomThemeModalOpen(false)}
       />
 
       <ShortcutsModal

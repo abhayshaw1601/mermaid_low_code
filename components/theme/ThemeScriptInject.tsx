@@ -5,16 +5,17 @@ export function ThemeScriptInject() {
     (function() {
       try {
         var raw = localStorage.getItem('mermaid-theme-storage');
-        var theme = 'dark-tech';
+        var theme = 'dark';
         if (raw) {
           var parsed = JSON.parse(raw);
-          if (parsed && parsed.state && parsed.state.theme) {
-            theme = parsed.state.theme;
+          var saved = parsed && parsed.state && parsed.state.theme;
+          if (saved === 'light' || saved === 'arctic' || saved === 'monochrome') {
+            theme = 'light';
           }
         }
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark-tech');
+        document.documentElement.setAttribute('data-theme', 'dark');
       }
     })();
   `;

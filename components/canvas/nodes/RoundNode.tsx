@@ -11,9 +11,9 @@ export function RoundNode(props: NodeProps) {
     <BaseNode
       {...props}
       data={data}
-      className="rounded-xl border border-[var(--border)] shadow-md hover:border-[var(--accent)]"
+      className="min-w-[104px] min-h-[104px] max-w-[144px] aspect-square rounded-full border border-[var(--border)] shadow-md hover:border-[var(--accent)] flex items-center justify-center p-3"
     >
-      <div className="px-5 py-2.5 text-center text-xs font-medium text-[var(--text)] select-none">
+      <div className="text-center text-xs font-medium text-[var(--text)] leading-tight break-words select-none">
         {data.label || 'Operation'}
       </div>
     </BaseNode>

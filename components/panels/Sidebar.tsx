@@ -48,6 +48,7 @@ interface RailButtonProps {
   shortcut?: string;
   shortcutAlign?: 'corner' | 'bottom';
   isActive?: boolean;
+  showTooltip?: boolean;
   onClick?: () => void;
   draggable?: boolean;
   onDragStart?: (e: React.DragEvent) => void;
@@ -59,6 +60,7 @@ function RailButton({
   shortcut,
   shortcutAlign = 'corner',
   isActive = false,
+  showTooltip = true,
   onClick,
   draggable = false,
   onDragStart,
@@ -70,7 +72,7 @@ function RailButton({
       onDragStart={onDragStart}
       onClick={onClick}
       aria-label={label}
-      className={`group relative w-[34px] h-[34px] rounded-lg flex items-center justify-center transition-all cursor-pointer select-none ${
+      className={`group relative w-[34px] h-[34px] rounded-lg flex items-center justify-center transition-colors cursor-pointer select-none ${
         draggable ? 'active:cursor-grabbing' : ''
       } ${
         isActive
@@ -101,15 +103,17 @@ function RailButton({
           </span>
         ))}
 
-      {/* Hover Tooltip */}
-      <span className="pointer-events-none absolute left-full ml-2.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[11px] font-medium text-[var(--text)] shadow-xl whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50 flex items-center gap-1.5">
-        <span>{label}</span>
-        {shortcut && (
-          <kbd className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[9.5px] font-mono text-[var(--accent)]">
-            {shortcut}
-          </kbd>
-        )}
-      </span>
+      {/* Hover Tooltip (hidden while side popover is open so it never overlaps) */}
+      {showTooltip && (
+        <span className="pointer-events-none absolute left-full ml-2.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[11px] font-medium text-[var(--text)] shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-100 z-50 flex items-center gap-1.5">
+          <span>{label}</span>
+          {shortcut && (
+            <kbd className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[9.5px] font-mono text-[var(--accent)]">
+              {shortcut}
+            </kbd>
+          )}
+        </span>
+      )}
     </button>
   );
 }
@@ -213,6 +217,7 @@ export function Sidebar({
             label="Add Shape Palette"
             shortcut="/"
             isActive={popoverTab === 'shapes'}
+            showTooltip={!popoverTab}
             onClick={() => togglePopover('shapes')}
           />
         </div>
@@ -224,6 +229,7 @@ export function Sidebar({
             label="Templates Gallery"
             shortcut="CTRLJ"
             shortcutAlign="bottom"
+            showTooltip={!popoverTab}
             onClick={onOpenTemplates}
           />
         </div>
@@ -235,6 +241,7 @@ export function Sidebar({
             label="Select & Move"
             shortcut="V"
             isActive={activeTool === 'select' && !popoverTab}
+            showTooltip={!popoverTab}
             onClick={() => onSelectTool('select')}
           />
 
@@ -242,6 +249,7 @@ export function Sidebar({
             icon={<Square size={17} weight="regular" />}
             label="Rectangle Node (Click or Drag)"
             shortcut="R"
+            showTooltip={!popoverTab}
             draggable
             onDragStart={makeDragStart('rect', 'Process Step', 'flowchart')}
             onClick={() => {
@@ -252,8 +260,9 @@ export function Sidebar({
 
           <RailButton
             icon={<Circle size={17} weight="regular" />}
-            label="Rounded Node (Click or Drag)"
+            label="Round Node (Click or Drag)"
             shortcut="O"
+            showTooltip={!popoverTab}
             draggable
             onDragStart={makeDragStart('round', 'Operation', 'flowchart')}
             onClick={() => {
@@ -266,6 +275,7 @@ export function Sidebar({
             icon={<Diamond size={17} weight="regular" />}
             label="Decision Diamond (Click or Drag)"
             shortcut="D"
+            showTooltip={!popoverTab}
             draggable
             onDragStart={makeDragStart('diamond', 'Is Valid?', 'flowchart')}
             onClick={() => {
@@ -279,6 +289,7 @@ export function Sidebar({
             label="Connect Nodes"
             shortcut="A"
             isActive={activeTool === 'connect'}
+            showTooltip={!popoverTab}
             onClick={() =>
               onSelectTool(activeTool === 'connect' ? 'select' : 'connect')
             }
@@ -288,6 +299,7 @@ export function Sidebar({
             icon={<MagicWand size={17} weight="regular" />}
             label="Auto-Layout (Dagre)"
             shortcut="L"
+            showTooltip={!popoverTab}
             onClick={onAutoLayout}
           />
 
@@ -295,6 +307,7 @@ export function Sidebar({
             icon={<TextT size={17} weight="regular" />}
             label={`Add ${contextShape.label} (Click or Drag)`}
             shortcut="T"
+            showTooltip={!popoverTab}
             draggable
             onDragStart={makeDragStart(
               contextShape.shape,
@@ -316,6 +329,7 @@ export function Sidebar({
             label={`Inspect Elements (${nodes.length})`}
             shortcut="I"
             isActive={popoverTab === 'elements'}
+            showTooltip={!popoverTab}
             onClick={() => togglePopover('elements')}
           />
         </div>
@@ -326,6 +340,7 @@ export function Sidebar({
             icon={<Scan size={17} weight="regular" />}
             label="Fit Canvas to View"
             shortcut="F"
+            showTooltip={!popoverTab}
             onClick={onFitView}
           />
 
@@ -334,6 +349,7 @@ export function Sidebar({
             label="Toggle Mermaid Code"
             shortcut="C"
             isActive={isCodeOpen}
+            showTooltip={!popoverTab}
             onClick={onToggleCode}
           />
         </div>
@@ -493,11 +509,6 @@ export function Sidebar({
                   </div>
                 )}
 
-                {hoveredShapeHint && (
-                  <p className="text-[11px] text-[var(--text-muted)] border-t border-[var(--border)] pt-2">
-                    {hoveredShapeHint}
-                  </p>
-                )}
               </>
             ) : (
               <div>
@@ -549,6 +560,14 @@ export function Sidebar({
               </div>
             )}
           </div>
+
+          {popoverTab === 'shapes' && (
+            <div className="h-9 px-3 border-t border-[var(--border)] bg-[var(--surface-subtle)]/60 flex items-center shrink-0">
+              <p className="text-[11px] text-[var(--text-muted)] truncate">
+                {hoveredShapeHint || 'Drag any shape onto canvas or click + to add'}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </aside>
